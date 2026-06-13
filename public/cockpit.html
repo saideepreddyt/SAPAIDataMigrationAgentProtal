@@ -1,0 +1,2424 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-background-primary: rgba(255, 255, 255, 0.7);
+  --color-background-secondary: rgba(255, 255, 255, 0.4);
+  --color-background-tertiary: transparent;
+  --color-border-primary: rgba(255, 255, 255, 0.8);
+  --color-border-secondary: rgba(255, 255, 255, 0.5);
+  --color-border-tertiary: rgba(255, 255, 255, 0.3);
+  --color-text-primary: #1e293b;
+  --color-text-secondary: #334155;
+  --color-text-tertiary: #64748b;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --glass-shadow: 0 12px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body {
+  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+  height: 100vh;
+  overflow: hidden;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.03);border-radius:5px}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.25);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,0.4);border:2px solid transparent;background-clip:padding-box}
+.app {
+  display: flex;
+  height: calc(100vh - 40px);
+  margin: 20px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.15);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+/* ── Sidebar ── */
+.sidebar{width:270px;min-width:270px;background:rgba(255,255,255,0.3);border-right:1px solid rgba(255,255,255,0.4);display:flex;flex-direction:column;overflow:hidden;box-shadow: 2px 0 10px rgba(0,0,0,0.02);}
+.sidebar-logo{padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:9px}
+.logo-box{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#185FA5,#0C447C);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text{font-size:13px;font-weight:500;line-height:1.1}
+.logo-sub{font-size:10px;color:var(--color-text-tertiary)}
+.sidebar-search{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sidebar-search input{width:100%;padding:6px 10px;border:0.5px solid var(--color-border-secondary);border-radius:6px;font-size:12px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.sidebar-search input:focus{outline:none;border-color:#185FA5}
+.sidebar-body{flex:1;overflow-y:auto;padding:6px}
+.obj-group{margin-bottom:2px}
+.grp-hdr{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-text-tertiary);cursor:pointer;border-radius:6px;user-select:none}
+.grp-hdr:hover{background:var(--color-background-secondary)}
+.grp-hdr .ti{font-size:14px;color:var(--color-text-secondary)}
+.grp-chev{margin-left:auto;font-size:11px;transition:transform 0.2s}
+.grp-items{}
+.obj-row{display:flex;align-items:center;gap:0;padding:8px 8px 8px 22px;font-size:13px;cursor:pointer;border-radius:8px;color:var(--color-text-secondary);margin-bottom:2px;transition:all 0.2s ease;}
+.obj-row:hover{background:var(--color-background-secondary);color:var(--color-text-primary);transform:translateX(2px)}
+.obj-row.active{background:linear-gradient(135deg, #E6F1FB, #ffffff);color:#185FA5;font-weight:600;box-shadow:0 2px 4px rgba(24,95,165,0.05);border-left:3px solid #185FA5;}
+.obj-row .obj-label{flex:1}
+.obj-row .cnt{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(0,0,0,0.04);color:var(--color-text-tertiary);min-width:22px;text-align:center;font-weight:600}
+.obj-row.active .cnt{background:rgba(24,95,165,0.1);color:#185FA5}
+.obj-row .err-dot{width:6px;height:6px;border-radius:50%;background:#E24B4A;margin-right:4px;display:none}
+.sidebar-footer{padding:8px 12px;border-top:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary);display:flex;justify-content:space-between}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* Topbar */
+.topbar{background:rgba(255,255,255,0.4);border-bottom:1px solid rgba(255,255,255,0.5);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:500;flex:1;min-width:250px}
+.topbar-meta{font-size:11px;color:var(--color-text-secondary)}
+.topbar-meta span{display:inline-flex;align-items:center;gap:4px;margin-right:12px}
+.topbar-acts{display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--color-border-primary);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);white-space:nowrap;line-height:1;transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.btn:hover{background:var(--color-background-secondary);transform:translateY(-1px);box-shadow:0 3px 6px rgba(0,0,0,0.08)}
+.btn:active{transform:translateY(0);box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.btn.pri{background:linear-gradient(135deg, #1d4ed8, #2563eb);color:#fff;border:none;box-shadow:0 4px 12px rgba(37,99,235,0.3)}
+.btn.pri:hover{background:linear-gradient(135deg, #1e40af, #1d4ed8);box-shadow:0 6px 16px rgba(37,99,235,0.4)}
+.btn.suc{background:linear-gradient(135deg, #15803d, #16a34a);color:#fff;border:none;box-shadow:0 4px 12px rgba(22,163,74,0.3)}
+.btn.suc:hover{background:linear-gradient(135deg, #166534, #15803d)}
+.btn.warn{background:linear-gradient(135deg, #b45309, #d97706);color:#fff;border:none;box-shadow:0 4px 12px rgba(217,119,6,0.3)}
+.btn.warn:hover{background:linear-gradient(135deg, #92400e, #b45309)}
+.btn.dan{background:linear-gradient(135deg, #b91c1c, #dc2626);color:#fff;border:none;box-shadow:0 4px 12px rgba(220,38,38,0.3)}
+
+/* Tabs */
+.tabs{background:var(--color-background-primary);border-bottom:1px solid rgba(255,255,255,0.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:0 18px;display:flex;flex-shrink:0}
+.tab{padding:12px 16px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all 0.2s}
+.tab:hover{color:var(--color-text-primary);background:rgba(0,0,0,0.02)}
+.tab.act{color:#2563eb;border-bottom-color:#2563eb;background:rgba(37,99,235,0.05)}
+.tab .badge{font-size:10px;padding:1px 5px;border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.tab .badge.e{background:#F7C1C1;color:#A32D2D}
+.tab .badge.w{background:#FAEEDA;color:#BA7517}
+
+/* Content */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{flex:1;overflow:auto;padding:16px;display:none}
+.panel.act{display:block}
+
+/* Welcome */
+.welcome{height:100%;display:flex;align-items:center;justify-content:center}
+.welcome-inner{text-align:center;max-width:480px;padding:20px}
+.welcome-icon{font-size:44px;color:var(--color-text-tertiary);margin-bottom:12px}
+.welcome-title{font-size:18px;font-weight:500;margin-bottom:8px}
+.welcome-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:16px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-top:4px}
+.feature-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px;box-shadow:var(--glass-shadow);transition:transform 0.2s, box-shadow 0.2s;backdrop-filter:blur(8px)}
+.feature-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,0,0,0.08)}
+.feature-card .ti{font-size:20px;color:#2563eb;display:block;margin-bottom:8px}
+.feature-card b{font-size:13px;font-weight:600;display:block;margin-bottom:4px;color:var(--color-text-primary)}
+.feature-card span{font-size:12px;color:var(--color-text-secondary)}
+
+/* Stats bar */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-tertiary);margin-bottom:3px}
+.stat-val{font-size:20px;font-weight:500}
+.stat-val.b{color:#185FA5}.stat-val.g{color:#3B6D11}.stat-val.r{color:#A32D2D}.stat-val.a{color:#BA7517}.stat-val.m{color:#993556}.stat-val.gr{color:var(--color-text-secondary)}
+.prog{height:3px;background:var(--color-background-secondary);border-radius:2px;margin-top:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:#185FA5}
+.prog-fill.g{background:#3B6D11}.prog-fill.a{background:#BA7517}.prog-fill.r{background:#A32D2D}
+
+/* Table */
+.tbl-wrap{background:var(--color-background-primary);border:1px solid rgba(255,255,255,0.5);border-radius:12px;overflow:hidden;box-shadow:var(--glass-shadow);backdrop-filter:blur(10px)}
+.tbl-bar{padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--color-border-tertiary);flex-wrap:wrap;background:rgba(255,255,255,0.4)}
+.tbl-srch{padding:7px 12px;border:1px solid var(--color-border-primary);border-radius:8px;font-size:13px;width:240px;background:rgba(255,255,255,0.7);color:var(--color-text-primary);transition:all 0.2s}
+.tbl-srch:focus{outline:none}
+.fbtn{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border:0.5px solid var(--color-border-secondary);border-radius:6px;font-size:11px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.fbtn:hover{background:var(--color-background-secondary)}
+.fbtn.on{background:#E6F1FB;color:#185FA5;border-color:#B5D4F4}
+.fbtn.on.e{background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1}
+.fbtn.on.w{background:#FAEEDA;color:#BA7517;border-color:#FAC775}
+.fbtn.on.d{background:#FBEAF0;color:#993556;border-color:#F4C0D1}
+.tbl-scroll{overflow-x:auto;max-height:calc(100vh - 340px)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+thead th{padding:7px 10px;text-align:left;font-size:10px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap;position:sticky;top:0;z-index:2}
+thead th.rq::after{content:"*";color:#A32D2D;margin-left:2px}
+tbody tr{border-bottom:0.5px solid var(--color-border-tertiary)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--color-background-secondary)}
+td{padding:5px 10px;vertical-align:middle}
+.ci{width:100%;border:none;background:transparent;font-size:12px;color:var(--color-text-primary);padding:2px 3px;border-radius:3px;min-width:80px}
+.ci:focus{outline:none;background:var(--color-background-secondary);box-shadow:0 0 0 2px #B5D4F4}
+.ci.er{background:#FCEBEB;box-shadow:0 0 0 1px #E24B4A}
+.ci.wa{background:#FAEEDA;box-shadow:0 0 0 1px #EF9F27}
+.row-no{color:var(--color-text-tertiary);font-size:10px;text-align:center;width:28px}
+.sbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:500;white-space:nowrap}
+.sbadge.ok{background:#EAF3DE;color:#3B6D11}
+.sbadge.er{background:#FCEBEB;color:#A32D2D}
+.sbadge.wa{background:#FAEEDA;color:#BA7517}
+.sbadge.nw{background:#E6F1FB;color:#185FA5}
+.sbadge.dp{background:#FBEAF0;color:#993556}
+.add-row{width:100%;padding:7px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border:none;background:transparent;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:5px;text-align:left}
+.add-row:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+/* Validation */
+.val-grp{margin-bottom:14px}
+.val-grp-title{font-size:11px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:6px}
+.val-grp-title.er{background:#FCEBEB;color:#A32D2D}
+.val-grp-title.wa{background:#FAEEDA;color:#BA7517}
+.val-grp-title.ok{background:#EAF3DE;color:#3B6D11}
+.val-item{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:10px;padding:12px 16px;margin-bottom:8px;display:flex;gap:12px;border-left:4px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,0.03);transition:transform 0.2s}
+.val-item:hover{transform:translateX(2px)}
+.val-item.er{border-left-color:#ef4444}
+.val-item.wa{border-left-color:#f59e0b}
+.val-icon.er{color:#ef4444;font-size:18px;margin-top:2px}
+.val-icon.wa{color:#f59e0b;font-size:18px;margin-top:2px}
+.val-title{font-size:13px;font-weight:600;margin-bottom:4px;color:var(--color-text-primary)}
+.val-desc{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.val-loc{font-size:11px;color:var(--color-text-tertiary);margin-top:4px;font-family:var(--font-mono);background:rgba(0,0,0,0.03);padding:2px 6px;border-radius:4px;display:inline-block}
+.fix-btn{font-size:11px;font-weight:500;padding:4px 10px;border:1px solid var(--color-border-primary);border-radius:6px;cursor:pointer;background:#fff;color:var(--color-text-secondary);margin-top:6px;display:inline-flex;align-items:center;gap:4px;transition:all 0.2s;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.fix-btn:hover{border-color:#2563eb;color:#2563eb;box-shadow:0 2px 4px rgba(37,99,235,0.1)}
+
+/* Rules */
+.rule-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:9px;padding:12px 14px;margin-bottom:8px}
+.rule-hdr{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.rule-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.rule-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.tag.er{background:#FCEBEB;color:#A32D2D}
+.tag.wa{background:#FAEEDA;color:#BA7517}
+.tag.in{background:#E6F1FB;color:#185FA5}
+.tag.ea{background:#EAF3DE;color:#3B6D11}
+.rule-msg{font-size:11px;color:var(--color-text-secondary);margin-top:4px;line-height:1.5}
+.toggle{position:relative;width:34px;height:18px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.tslider{position:absolute;inset:0;background:var(--color-border-secondary);border-radius:9px;transition:background 0.2s}
+.tslider:before{content:'';position:absolute;height:12px;width:12px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle input:checked+.tslider{background:#185FA5}
+.toggle input:checked+.tslider:before{transform:translateX(16px)}
+
+/* Mapping */
+.map-table{width:100%;border-collapse:collapse;font-size:12px}
+.map-table thead th{padding:7px 10px;font-size:10px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);text-align:left}
+.map-table tbody td{padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.map-table tbody tr:hover{background:var(--color-background-secondary)}
+.map-table tbody tr:last-child td{border-bottom:none}
+.fk{font-family:var(--font-mono);font-size:11px;color:#185FA5}
+.req-star{color:#A32D2D;font-weight:500}
+
+/* Export */
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.exp-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:14px;cursor:pointer;transition:border-color 0.15s}
+.exp-card:hover{border-color:var(--color-border-primary)}
+.exp-card.sel{border:2px solid #185FA5}
+.exp-icon{font-size:26px;margin-bottom:7px}
+.exp-title{font-size:13px;font-weight:500;margin-bottom:4px}
+.exp-desc{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.checklist-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.checklist-item:last-child{border-bottom:none}
+
+/* Tracker (migration status tracker tab) */
+.tracker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tracker-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:9px;padding:12px 14px}
+.tracker-card-title{font-size:12px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.tracker-card-sub{font-size:10px;color:var(--color-text-tertiary);margin-bottom:8px}
+.phase-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.phase-row:last-child{border-bottom:none}
+.phase-owner{font-size:10px;color:var(--color-text-tertiary);background:var(--color-background-secondary);padding:1px 5px;border-radius:4px}
+.phase-status{font-size:10px;padding:1px 6px;border-radius:6px}
+.phase-status.done{background:#EAF3DE;color:#3B6D11}
+.phase-status.prog{background:#E6F1FB;color:#185FA5}
+.phase-status.pend{background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.phase-status.blk{background:#FCEBEB;color:#A32D2D}
+
+/* Modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:200}
+.overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:10px;border:0.5px solid var(--color-border-secondary);width:560px;max-height:85vh;overflow-y:auto;padding:20px}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:3px}
+.modal-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:14px}
+.frow{margin-bottom:10px}
+.flbl{font-size:11px;font-weight:500;color:var(--color-text-secondary);display:block;margin-bottom:3px}
+.finp{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:6px;font-size:12px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.finp:focus{outline:none;border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,0.1)}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{display:flex;justify-content:flex-end;gap:6px;margin-top:14px;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.import-drop{border:1.5px dashed var(--color-border-secondary);border-radius:9px;padding:20px;text-align:center;cursor:pointer;margin-bottom:12px}
+.import-drop:hover{background:var(--color-background-secondary)}
+.section-hdr{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+
+/* ─── RECON DASHBOARD ─────────────────────────────────────────────────────── */
+.recon-page{flex:1;overflow-y:auto;padding:18px 20px;background:var(--color-background-tertiary)}
+.recon-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.recon-title{font-size:18px;font-weight:600;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.recon-title i{font-size:20px;color:#185FA5}
+.recon-subtitle{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.recon-acts{display:flex;gap:7px;align-items:center}
+.last-updated{font-size:11px;color:var(--color-text-tertiary)}
+
+/* KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:13px 15px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin-bottom:4px;font-weight:500}
+.kpi-val{font-size:26px;font-weight:700;line-height:1}
+.kpi-val.blue{color:#185FA5}.kpi-val.green{color:#3B6D11}.kpi-val.red{color:#A32D2D}.kpi-val.amber{color:#BA7517}.kpi-val.gray{color:var(--color-text-secondary)}
+.kpi-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.kpi-bar{height:3px;background:var(--color-background-secondary);border-radius:2px;margin-top:6px;overflow:hidden}
+.kpi-bar-fill{height:100%;border-radius:2px;background:#185FA5;transition:width .4s}
+.kpi-bar-fill.g{background:#3B6D11}.kpi-bar-fill.a{background:#BA7517}.kpi-bar-fill.r{background:#A32D2D}
+
+/* Section header */
+.sec-hdr{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--color-text-tertiary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* Recon grid */
+.recon-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:18px}
+.recon-row-hdr{display:grid;grid-template-columns:220px 80px 100px 90px 120px 100px 1fr 90px 80px;gap:8px;align-items:center;padding:6px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);background:var(--color-background-secondary);border-radius:7px}
+.recon-obj-row{display:grid;grid-template-columns:220px 80px 100px 90px 120px 100px 1fr 90px 80px;gap:8px;align-items:center;padding:9px 12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;transition:border-color .15s}
+.recon-obj-row:hover{border-color:var(--color-border-primary)}
+.recon-obj-name{font-size:12px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:6px;cursor:pointer}
+.recon-obj-name:hover{color:#185FA5}
+.recon-obj-table{font-size:10px;color:var(--color-text-tertiary);font-family:monospace;margin-top:2px}
+.rnum{font-size:13px;font-weight:600;text-align:center}
+.rnum.blue{color:#185FA5}.rnum.green{color:#3B6D11}.rnum.red{color:#A32D2D}.rnum.gray{color:var(--color-text-secondary)}
+.mini-bar{height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:3px}
+.mini-bar-fill{height:100%;border-radius:3px;background:#185FA5;transition:width .4s}
+.mini-bar-fill.g{background:#3B6D11}.mini-bar-fill.a{background:#BA7517}.mini-bar-fill.r{background:#A32D2D}
+.phase-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:all .15s}
+.phase-pill:hover{filter:brightness(.93)}
+.pp-not-started{background:#F3F4F6;color:#6B7280;border:0.5px solid #D1D5DB}
+.pp-extraction{background:#E0E7FF;color:#3730A3;border:0.5px solid #A5B4FC}
+.pp-template{background:#DBEAFE;color:#1D4ED8;border:0.5px solid #93C5FD}
+.pp-preload{background:#FEF3C7;color:#92400E;border:0.5px solid #FCD34D}
+.pp-signoff{background:#D1FAE5;color:#065F46;border:0.5px solid #6EE7B7}
+.pp-loading{background:#FCE7F3;color:#9D174D;border:0.5px solid #F9A8D4}
+.pp-postload{background:#EDE9FE;color:#5B21B6;border:0.5px solid #C4B5FD}
+.pp-complete{background:#D1FAE5;color:#065F46;border:0.5px solid #34D399}
+.pp-blocked{background:#FEE2E2;color:#991B1B;border:0.5px solid #FCA5A5}
+.rstatus-sel{padding:3px 7px;border:0.5px solid var(--color-border-secondary);border-radius:5px;font-size:11px;background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;font-family:inherit}
+.rstatus-sel:focus{outline:none;border-color:#185FA5}
+.recon-notes-inp{width:100%;padding:3px 6px;border:0.5px solid transparent;border-radius:5px;font-size:11px;background:transparent;color:var(--color-text-primary);font-family:inherit}
+.recon-notes-inp:focus{outline:none;border-color:#185FA5;background:var(--color-background-secondary)}
+.recon-notes-inp::placeholder{color:var(--color-text-tertiary)}
+.recon-progress-col{display:flex;flex-direction:column;gap:2px}
+.recon-pct{font-size:10px;font-weight:600;color:#185FA5;text-align:right}
+
+/* Phase timeline */
+.phase-timeline{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:14px;margin-bottom:18px;overflow-x:auto}
+.phase-timeline-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.timeline-grid{display:grid;grid-template-columns:180px repeat(7,1fr);gap:4px;min-width:700px}
+.tg-hdr{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);padding:5px 6px;text-align:center;background:var(--color-background-secondary);border-radius:5px}
+.tg-name{font-size:11px;font-weight:500;color:var(--color-text-primary);padding:5px 6px;display:flex;align-items:center}
+.tg-cell{display:flex;align-items:center;justify-content:center;padding:3px 4px}
+.phase-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .15s;border:2px solid transparent}
+.pd-done{background:#D1FAE5;color:#065F46;border-color:#34D399}
+.pd-prog{background:#DBEAFE;color:#1D4ED8;border-color:#93C5FD}
+.pd-pend{background:var(--color-background-secondary);color:var(--color-text-tertiary);border-color:var(--color-border-secondary)}
+.pd-blk{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5}
+.pd-skip{background:#F3F4F6;color:#9CA3AF;border-color:#E5E7EB}
+.phase-dot:hover{transform:scale(1.1)}
+
+/* Group section headers in recon */
+.recon-grp-hdr{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);padding:7px 12px;background:var(--color-background-secondary);border-radius:7px;margin-bottom:5px;display:flex;align-items:center;gap:7px;margin-top:12px}
+.recon-grp-hdr:first-child{margin-top:0}
+
+/* Leadership view modal */
+.ldsh-modal{width:820px;max-width:95vw}
+.ldsh-header{background:linear-gradient(135deg,#0F4A8A,#185FA5);border-radius:8px 8px 0 0;margin:-20px -20px 16px -20px;padding:20px;color:#fff}
+.ldsh-header h2{font-size:18px;font-weight:600;margin-bottom:3px}
+.ldsh-header p{font-size:12px;opacity:.8}
+.ldsh-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.ldsh-kpi{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:11px 14px;text-align:center}
+.ldsh-kpi-val{font-size:24px;font-weight:700}
+.ldsh-kpi-lbl{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.ldsh-section{margin-bottom:14px}
+.ldsh-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin-bottom:7px;padding-bottom:5px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.ldsh-obj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ldsh-obj{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--color-background-secondary);border-radius:6px;font-size:11px}
+.ldsh-obj-name{flex:1;font-weight:500;color:var(--color-text-primary)}
+.ldsh-obj-phase{font-size:10px;padding:2px 7px;border-radius:10px}
+.ldsh-risk-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:6px;font-size:11px;margin-bottom:5px;border-left:3px solid transparent}
+.ldsh-risk-item.hi{background:#FEF2F2;border-left-color:#EF4444}
+.ldsh-risk-item.med{background:#FFFBEB;border-left-color:#F59E0B}
+.ldsh-risk-item.lo{background:#F0FDF4;border-left-color:#22C55E}
+.ldsh-risk-lbl{font-weight:500;flex:1}
+.overall-bar{height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;margin-top:6px}
+.overall-bar-fill{height:100%;background:linear-gradient(90deg,#185FA5,#3B6D11);border-radius:4px;transition:width .6s}
+
+/* Recon sidebar nav item */
+.recon-nav-item{display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-top:0.5px solid var(--color-border-tertiary);transition:all .15s;background:var(--color-background-secondary)}
+.recon-nav-item:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.recon-nav-item.active{background:#E6F1FB;color:#185FA5}
+.recon-nav-item i{font-size:15px}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box"><i class="ti ti-database-import" style="color:#fff;font-size:16px" aria-hidden="true"></i></div>
+    <div>
+      <div class="logo-text">SAP S/4HANA Migration</div>
+      <div class="logo-sub">Persuasive · PS Edition</div>
+    </div>
+  </div>
+  <div class="sidebar-search">
+    <input id="sideSearch" placeholder="Search objects..." oninput="filterSidebar(this.value)">
+  </div>
+  <div class="sidebar-body" id="sidebarBody">
+
+    <!-- Finance -->
+    <div class="obj-group">
+      <div class="grp-hdr" onclick="toggleGrp(this)">
+        <i class="ti ti-building-bank" aria-hidden="true"></i>
+        Finance (FI/CO)
+        <i class="ti ti-chevron-down grp-chev" aria-hidden="true"></i>
+      </div>
+      <div class="grp-items">
+        <div class="obj-row active" onclick="loadObj('cost_center')" data-search="Cost Center CSKS">
+          <span class="obj-label">Cost Center Master</span><span class="cnt" id="cnt-cost_center">0</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="recon-nav-item" id="reconNavBtn" onclick="showReconDash()">
+    <i class="ti ti-chart-bar" aria-hidden="true"></i>
+    Reconciliation Dashboard
+    <i class="ti ti-arrow-right" style="margin-left:auto;font-size:11px" aria-hidden="true"></i>
+  </div>
+  <div class="sidebar-footer">
+    <span id="ftrRec">0 records</span>
+    <span id="ftrErr" style="color:#A32D2D"></span>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div style="flex:1; min-width: 350px;">
+      <div class="topbar-title" id="objTitle">—</div>
+      <div class="topbar-meta" id="objMeta" style="display:flex; flex-wrap:wrap;"></div>
+    </div>
+    <div class="topbar-acts">
+      <button class="btn" onclick="showImport()"><i class="ti ti-upload" aria-hidden="true"></i>Import</button>
+      <button class="btn" onclick="loadSample()"><i class="ti ti-table-import" aria-hidden="true"></i>Sample Data</button>
+      <button class="btn" onclick="addRow()"><i class="ti ti-plus" aria-hidden="true"></i>Add Row</button>
+      <button class="btn warn" onclick="runValidation()"><i class="ti ti-shield-check" aria-hidden="true"></i>Validate All</button>
+      <button class="btn" onclick="showConnectionsModal()"><i class="ti ti-plug" aria-hidden="true"></i>Connections</button>
+      <button class="btn pri" onclick="approveFlow()"><i class="ti ti-check" aria-hidden="true"></i>Approve Flow</button>
+      <button class="btn suc" onclick="gotoExport()"><i class="ti ti-download" aria-hidden="true"></i>Export</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs" style="display:none">
+    <div class="tab act" onclick="switchTab('data')" id="tab-data"><i class="ti ti-table" aria-hidden="true"></i>Data Entry</div>
+    <div class="tab" onclick="switchTab('validation')" id="tab-validation"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Validation <span class="badge" id="vbadge" style="display:none">0</span></div>
+    <div class="tab" onclick="switchTab('rules')" id="tab-rules"><i class="ti ti-settings" aria-hidden="true"></i>Rules</div>
+    <div class="tab" onclick="switchTab('mapping')" id="tab-mapping"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>Field Mapping</div>
+    <div class="tab" onclick="switchTab('tracker')" id="tab-tracker"><i class="ti ti-list-check" aria-hidden="true"></i>Migration Tracker</div>
+    <div class="tab" onclick="switchTab('export')" id="tab-export"><i class="ti ti-package-export" aria-hidden="true"></i>Export</div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content">
+
+    <!-- Welcome -->
+    <div id="welcomeWrap" style="flex:1;overflow:auto;padding:16px">
+      <div class="welcome">
+        <div class="welcome-inner">
+          <div class="welcome-icon"><i class="ti ti-database-import" aria-hidden="true"></i></div>
+          <div class="welcome-title">SAP S/4HANA Migration Cockpit</div>
+          <div class="welcome-desc">Persuasive Professional Services Edition — built from your actual Finance & PS customer migration templates. Select any object from the left panel to begin data entry, validation, and export.</div>
+          <div class="feature-grid">
+            <div class="feature-card"><i class="ti ti-users" aria-hidden="true"></i><b>PS Customer / BP</b><span>Exact EA template: Elite ID, AICPA, Industry, Sub-client, Service lines</span></div>
+            <div class="feature-card"><i class="ti ti-building-bank" aria-hidden="true"></i><b>Finance Objects</b><span>All 14 EA Finance migration objects: GL, AP/AR, Bank, Assets, Consolidation</span></div>
+            <div class="feature-card"><i class="ti ti-briefcase" aria-hidden="true"></i><b>Projects (PS)</b><span>WBS, WIP balances, billing plans, employee project assignments (CATS)</span></div>
+            <div class="feature-card"><i class="ti ti-shield-check" aria-hidden="true"></i><b>EA-Specific Validation</b><span>Elite ID format, AICPA codes, Search Term 20-char split, Name 40-char rules</span></div>
+            <div class="feature-card"><i class="ti ti-list-check" aria-hidden="true"></i><b>Migration Tracker</b><span>Phase tracking: Extraction → Template → Pre-load → Loading → Post-load, with owner</span></div>
+            <div class="feature-card"><i class="ti ti-package-export" aria-hidden="true"></i><b>4 Export Formats</b><span>SAP Migration Cockpit CSV, API JSON, IDoc XML, LTMC flat file</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- RECON DASHBOARD -->
+    <div id="reconDash" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+      <div class="recon-page" id="reconPageInner">
+
+        <!-- Top bar -->
+        <div class="recon-topbar">
+          <div>
+            <div class="recon-title"><i class="ti ti-chart-bar" aria-hidden="true"></i>Reconciliation &amp; Status Dashboard</div>
+            <div class="recon-subtitle">Persuasive PS Edition · SAP S/4HANA Migration · Updated: <span id="reconLastUpdated">—</span></div>
+          </div>
+          <div class="recon-acts">
+            <button class="btn" onclick="exportReconCSV()"><i class="ti ti-download" aria-hidden="true"></i>Export Status CSV</button>
+            <button class="btn pri" onclick="showLeadershipView()"><i class="ti ti-presentation" aria-hidden="true"></i>Leadership View</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-row" id="reconKPIs"></div>
+
+        <!-- Phase Timeline -->
+        <div class="phase-timeline">
+          <div class="phase-timeline-title"><i class="ti ti-timeline" aria-hidden="true"></i>Migration Phase Timeline — All Objects (click dots to toggle)</div>
+          <div class="timeline-grid" id="timelineGrid"></div>
+        </div>
+
+        <!-- Detailed Recon Table -->
+        <div class="sec-hdr"><i class="ti ti-table" aria-hidden="true"></i>Object-Level Reconciliation Tracker</div>
+        <div style="margin-bottom:8px;font-size:11px;color:var(--color-text-secondary)">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          Click object names to open · Click phase pills to cycle status · Edit notes inline · All changes auto-saved
+        </div>
+        <div class="recon-row-hdr">
+          <span>Migration Object</span>
+          <span style="text-align:center">Records</span>
+          <span style="text-align:center">Validated</span>
+          <span style="text-align:center">% Ready</span>
+          <span>Current Phase</span>
+          <span>Overall Status</span>
+          <span>Notes / Issues</span>
+          <span>Owner</span>
+          <span style="text-align:center">Action</span>
+        </div>
+        <div class="recon-grid" id="reconGrid"></div>
+
+      </div>
+    </div>
+
+    <!-- Leadership Modal -->
+    <div class="overlay" id="ldshModal">
+      <div class="modal ldsh-modal">
+        <div class="ldsh-header">
+          <h2>🏢 Persuasive SAP S/4HANA Migration — Executive Dashboard</h2>
+          <p id="ldshGenDate">Generated: —</p>
+        </div>
+        <div class="ldsh-kpi-row" id="ldshKPIs"></div>
+        <div class="overall-bar"><div class="overall-bar-fill" id="ldshOverallBar" style="width:0%"></div></div>
+        <p style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;margin-bottom:14px" id="ldshOverallPct"></p>
+        <div class="ldsh-section">
+          <div class="ldsh-section-title">Object Status by Group</div>
+          <div class="ldsh-obj-grid" id="ldshObjGrid"></div>
+        </div>
+        <div class="ldsh-section">
+          <div class="ldsh-section-title">Risks &amp; Issues</div>
+          <div id="ldshRisks"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal('ldshModal')">Close</button>
+          <button class="btn pri" onclick="printLeadership()"><i class="ti ti-printer" aria-hidden="true"></i>Print / PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connections Modal -->
+    <div class="overlay" id="connMod">
+      <div class="modal">
+        <div class="modal-title"><i class="ti ti-plug"></i> Source & Target Connections</div>
+        <div class="modal-sub">Configure SAP S/4HANA target and Source data connections</div>
+        
+        <div class="section-hdr" style="margin-top:15px"><i class="ti ti-server"></i> Target SAP S/4HANA Connection</div>
+        <div class="frow2">
+          <div class="frow"><label class="flbl">System ID</label><input class="finp" id="connSysId" placeholder="e.g. S4H"></div>
+          <div class="frow"><label class="flbl">Client</label><input class="finp" id="connClient" placeholder="e.g. 100"></div>
+        </div>
+        <div class="frow2">
+          <div class="frow"><label class="flbl">Username</label><input class="finp" id="connUser" placeholder="RFC/OData User"></div>
+          <div class="frow"><label class="flbl">Password / Token</label><input type="password" class="finp" id="connPass" placeholder="••••••••"></div>
+        </div>
+        <div class="frow"><label class="flbl">OData / API URL</label><input class="finp" id="connOdata" placeholder="https://<host>:<port>/sap/opu/odata/..."></div>
+
+        <div class="section-hdr" style="margin-top:15px"><i class="ti ti-database"></i> Source Connection</div>
+        <div class="frow"><label class="flbl">Source Type</label>
+          <select class="finp" id="connSrcType">
+            <option value="SQL Server">SQL Server</option>
+            <option value="Oracle DB">Oracle DB</option>
+            <option value="Flat File">Flat File / Blob Storage</option>
+            <option value="Elite Legacy">Elite Legacy System API</option>
+          </select>
+        </div>
+
+        <div class="section-hdr" style="margin-top:15px"><i class="ti ti-webhook"></i> Automation & Reporting</div>
+        <div class="frow"><label class="flbl">N8N Webhook URL</label><input class="finp" id="n8nUrl" placeholder="https://<n8n-instance>/webhook/..."></div>
+        <div class="frow"><label class="flbl">PowerBI Embed URL</label><input class="finp" id="pbiUrl" placeholder="https://app.powerbi.com/reportEmbed?..."></div>
+
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal('connMod')">Cancel</button>
+          <button class="btn pri" onclick="saveConnections()">Save Connections</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approval / PBI Modal -->
+    <div class="overlay" id="approveMod">
+      <div class="modal" style="width: 800px; height: 80vh; display:flex; flex-direction:column;">
+        <div class="modal-title"><i class="ti ti-check" style="color:#3B6D11;"></i> Flow Approved & Triggered</div>
+        <div class="modal-sub">N8N Agent has been triggered to push data to the Data Lake. View the PowerBI report below:</div>
+        
+        <div style="flex:1; border: 1px solid var(--color-border-secondary); border-radius: 8px; overflow: hidden; background: #fff;">
+          <iframe id="pbiIframe" style="width:100%; height:100%; border:none;"></iframe>
+        </div>
+
+        <div class="modal-footer" style="margin-top:auto;">
+          <button class="btn pri" onclick="closeModal('approveMod')">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active object panels -->
+    <div id="objArea" style="display:none;flex:1;overflow:hidden;flex-direction:column;display:none">
+      <!-- DATA -->
+      <div class="panel act" id="panel-data">
+        <div class="stats-row" id="statsRow"></div>
+        <div class="tbl-wrap">
+          <div class="tbl-bar">
+            <input class="tbl-srch" id="tblSearch" placeholder="Search records..." oninput="filterRows(this.value)">
+            <button class="fbtn on" id="fb-all" onclick="setFilt('all')">All</button>
+            <button class="fbtn" id="fb-err" onclick="setFilt('err')"><i class="ti ti-circle-x" aria-hidden="true"></i>Errors</button>
+            <button class="fbtn" id="fb-war" onclick="setFilt('war')"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Warnings</button>
+            <button class="fbtn" id="fb-dup" onclick="setFilt('dup')"><i class="ti ti-copy" aria-hidden="true"></i>Duplicates</button>
+            <button class="fbtn" id="fb-ok" onclick="setFilt('ok')"><i class="ti ti-circle-check" aria-hidden="true"></i>Clean</button>
+            <div style="margin-left:auto;display:flex;gap:5px">
+              <button class="fbtn" onclick="autoCorrectData()"><i class="ti ti-wand" aria-hidden="true"></i>Auto-Fix Data</button>
+              <button class="fbtn" onclick="removeDuplicates()"><i class="ti ti-eraser" aria-hidden="true"></i>Remove Duplicates</button>
+              <button class="fbtn" onclick="clearData()"><i class="ti ti-trash" aria-hidden="true"></i>Clear</button>
+            </div>
+          </div>
+          <div class="tbl-scroll">
+            <table><thead id="tHead"></thead><tbody id="tBody"></tbody></table>
+          </div>
+          <button class="add-row" onclick="addRow()"><i class="ti ti-plus" aria-hidden="true"></i>Add row</button>
+        </div>
+      </div>
+
+      <!-- VALIDATION -->
+      <div class="panel" id="panel-validation">
+        <div id="valContent">
+          <div style="text-align:center;padding:40px;color:var(--color-text-tertiary)">
+            <i class="ti ti-shield" style="font-size:32px;display:block;margin-bottom:8px" aria-hidden="true"></i>
+            Run validation from the toolbar to see results here
+          </div>
+        </div>
+      </div>
+
+      <!-- RULES -->
+      <div class="panel" id="panel-rules">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="section-hdr" style="margin:0"><i class="ti ti-code" aria-hidden="true"></i>Custom Validation Rules</div>
+          <button class="btn pri" onclick="showNewRule()"><i class="ti ti-plus" aria-hidden="true"></i>New Rule</button>
+        </div>
+        <div id="rulesBody"></div>
+      </div>
+
+      <!-- MAPPING -->
+      <div class="panel" id="panel-mapping">
+        <div class="section-hdr"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>Field Mapping — SAP Target ↔ Source</div>
+        <div class="tbl-wrap" style="overflow:auto">
+          <table class="map-table"><thead id="mapHead"></thead><tbody id="mapBody"></tbody></table>
+        </div>
+        <div id="mapMeta" style="margin-top:10px;font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:8px 12px;border-radius:7px;line-height:1.7"></div>
+      </div>
+
+      <!-- TRACKER -->
+      <div class="panel" id="panel-tracker">
+        <div class="section-hdr"><i class="ti ti-list-check" aria-hidden="true"></i>Migration Phase Tracker</div>
+        <div class="tracker-grid" id="trackerGrid"></div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="panel" id="panel-export">
+        <div class="section-hdr"><i class="ti ti-package-export" aria-hidden="true"></i>Export &amp; Upload</div>
+        <div class="exp-grid">
+          <div class="exp-card sel" onclick="selExp(this,'cockpit')" id="expC">
+            <div class="exp-icon"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i></div>
+            <div class="exp-title">SAP Migration Cockpit (XLSX)</div>
+            <div class="exp-desc">Standard LTMC/Migration Cockpit template with exact column order matching EA templates.</div>
+          </div>
+          <div class="exp-card" onclick="selExp(this,'csv')" id="expV">
+            <div class="exp-icon"><i class="ti ti-file-text" aria-hidden="true"></i></div>
+            <div class="exp-title">CSV Flat File</div>
+            <div class="exp-desc">Standard delimiter-separated file for BODS, custom ABAP loaders, or LTMC batch upload.</div>
+          </div>
+          <div class="exp-card" onclick="selExp(this,'api')" id="expA">
+            <div class="exp-icon"><i class="ti ti-api" aria-hidden="true"></i></div>
+            <div class="exp-title">S/4HANA OData / BAPI (JSON)</div>
+            <div class="exp-desc">JSON payload ready for SAP OData API or BAPI post. Includes object metadata and BAPI name.</div>
+          </div>
+          <div class="exp-card" onclick="selExp(this,'idoc')" id="expI">
+            <div class="exp-icon"><i class="ti ti-file-code" aria-hidden="true"></i></div>
+            <div class="exp-title">IDoc XML</div>
+            <div class="exp-desc">IDoc-format XML for batch EDI/ALE processing via SAP message type.</div>
+          </div>
+        </div>
+        <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:9px;padding:14px">
+          <div class="section-hdr" style="margin-bottom:10px"><i class="ti ti-checkbox" aria-hidden="true"></i>Pre-Export Checklist</div>
+          <div id="exportChecklist"></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn suc" style="flex:1;justify-content:center" onclick="doExport()"><i class="ti ti-download" aria-hidden="true"></i>Download</button>
+            <button class="btn" style="flex:1;justify-content:center" onclick="copyPayload()"><i class="ti ti-copy" aria-hidden="true"></i>Copy API Payload</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import modal -->
+<div class="overlay" id="importMod">
+  <div class="modal">
+    <div class="modal-title">Import Data</div>
+    <div class="modal-sub">Upload CSV / XLSX or paste data below. Headers are auto-matched to SAP field keys and labels.</div>
+    <div class="import-drop" onclick="document.getElementById('fileIn').click()">
+      <i class="ti ti-upload" style="font-size:28px;color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:6px">Click to browse or drag &amp; drop</div>
+      <div style="font-size:11px;color:var(--color-text-tertiary)">.csv · .xlsx · .xls</div>
+      <input type="file" id="fileIn" style="display:none" accept=".csv,.xlsx,.xls" onchange="handleFile(this)">
+    </div>
+    <textarea id="pasteArea" class="finp" rows="5" placeholder="Or paste comma-separated data here (first row = headers)..."></textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('importMod')">Cancel</button>
+      <button class="btn pri" onclick="importPasted()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Rule modal -->
+<div class="overlay" id="ruleMod">
+  <div class="modal">
+    <div class="modal-title">New Custom Validation Rule</div>
+    <div class="modal-sub">Define a business rule beyond SAP standard checks. Applies to this migration object.</div>
+    <div class="frow"><label class="flbl">Rule Name *</label><input class="finp" id="rName" placeholder="e.g. Elite ID Required for Main Client"></div>
+    <div class="frow2">
+      <div class="frow" style="margin:0"><label class="flbl">Severity</label>
+        <select class="finp" id="rSev"><option value="error">Error (blocks export)</option><option value="warning">Warning</option><option value="info">Info</option></select>
+      </div>
+      <div class="frow" style="margin:0"><label class="flbl">Rule Type</label>
+        <select class="finp" id="rType"><option value="mandatory">Mandatory Field</option><option value="format">Regex Format</option><option value="range">Value Range</option><option value="duplicate">Duplicate Check</option><option value="expression">Custom Expression</option></select>
+      </div>
+    </div>
+    <div class="frow"><label class="flbl">Target Field(s)</label><select class="finp" id="rField" multiple style="height:72px"></select></div>
+    <div class="frow"><label class="flbl">Parameter / Regex Pattern</label><input class="finp" id="rParam" placeholder="e.g. ^[0-9]{6,10}$ or min:0 max:9999999"></div>
+    <div class="frow"><label class="flbl">Error Message</label><input class="finp" id="rMsg" placeholder="Message shown when rule fails"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('ruleMod')">Cancel</button>
+      <button class="btn pri" onclick="saveRule()">Save Rule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  SAP OBJECT DEFINITIONS — EA PS Edition
+// ═══════════════════════════════════════════════════════
+const OBJS = {
+
+  // ── Finance ──
+  gl_coa:{
+    name:'Chart of Accounts (G/L)',sapTable:'SKA1 / SKB1',migObj:'G/L Accounts',bapi:'BAPI_GL_ACC_COMPANY_CODE_CREATE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'GL_ACCOUNT',l:'G/L Account Number',req:true,ml:10,ex:'0010000001',h:'SAP G/L account number, 0-padded to 10 chars'},
+      {k:'CHART_OF_ACCTS',l:'Chart of Accounts',req:true,ml:4,ex:'CAIN'},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01',h:'EA Company Code — typically US01'},
+      {k:'ACCT_GROUP',l:'Account Group',req:true,ml:4,ex:'SAKO'},
+      {k:'GL_TYPE',l:'Account Type',req:true,t:'sel',opts:['B-Balance Sheet','P-Profit & Loss','X-Both']},
+      {k:'SHORT_TEXT',l:'Short Text (20)',req:true,ml:20},
+      {k:'LONG_TEXT',l:'G/L Account Long Text',req:false,ml:50},
+      {k:'CURRENCY',l:'Account Currency',req:true,ml:5,ex:'USD'},
+      {k:'TAX_CATEGORY',l:'Tax Category',req:false,ml:2},
+      {k:'RECON_ACCT_TYPE',l:'Recon Acct Type',req:false,t:'sel',opts:['(blank)-None','D-Customer','K-Vendor','A-Asset']},
+      {k:'SORT_KEY',l:'Sort Key',req:false,ml:3,ex:'001'},
+      {k:'FIELD_STATUS_GRP',l:'Field Status Group',req:true,ml:4,ex:'G001'},
+      {k:'POST_AUTO',l:'Post Auto Only',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+      {k:'LINE_ITEM_DISP',l:'Line Item Display',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+      {k:'OPEN_ITEM',l:'Open Item Management',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+    ]
+  },
+
+  cost_center:{
+    name:'Cost Center Master',sapTable:'CSKS',migObj:'Cost Centers',bapi:'BAPI_COSTCENTER_CREATEMULTIPLE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'COSTCENTER',l:'Cost Center',req:true,ml:10,ex:'1000000001'},
+      {k:'VALID_FROM',l:'Valid From (YYYYMMDD)',req:true,ml:8,ex:'20240101',t:'date'},
+      {k:'VALID_TO',l:'Valid To (YYYYMMDD)',req:true,ml:8,ex:'99991231',t:'date'},
+      {k:'CO_AREA',l:'Controlling Area',req:true,ml:4,ex:'US01'},
+      {k:'NAME',l:'Cost Center Name',req:true,ml:20},
+      {k:'DESCRIPT',l:'Description',req:false,ml:40},
+      {k:'CC_TYPE',l:'Category',req:true,t:'sel',opts:['A-General','B-Production','C-Service','D-Administration','E-Sales','F-R&D','G-Investment']},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'PROFIT_CTR',l:'Profit Center',req:false,ml:10},
+      {k:'RESP_PERSON',l:'Responsible Person',req:false,ml:20},
+      {k:'DEPARTMENT',l:'Department',req:false,ml:10},
+      {k:'HIERARCHY',l:'Standard Hierarchy',req:true,ml:12,ex:'EA_CC'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'FUNCTIONAL_AREA',l:'Functional Area',req:false,ml:16},
+    ]
+  },
+
+  profit_center:{
+    name:'Profit Center Master',sapTable:'CEPC',migObj:'Profit Centers',bapi:'BAPI_PROFITCENTER_CREATE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'PRCTR',l:'Profit Center',req:true,ml:10,ex:'PC001'},
+      {k:'VALID_FROM',l:'Valid From',req:true,ml:8,ex:'20240101',t:'date'},
+      {k:'VALID_TO',l:'Valid To',req:true,ml:8,ex:'99991231',t:'date'},
+      {k:'CO_AREA',l:'Controlling Area',req:true,ml:4,ex:'US01'},
+      {k:'NAME1',l:'Profit Center Name',req:true,ml:20},
+      {k:'LTEXT',l:'Long Text',req:false,ml:40},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'SEGMENT',l:'Segment',req:false,ml:10},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'HIERARCHY',l:'Standard Hierarchy',req:true,ml:12,ex:'EA_PC'},
+      {k:'RESP_PERNO',l:'Responsible Person',req:false,ml:8},
+    ]
+  },
+
+  bank_master:{
+    name:'Bank Master Data',sapTable:'BNKA / T012',migObj:'Bank Accounts',bapi:'BAPI_BANK_CREATE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'BANK_COUNTRY',l:'Bank Country',req:true,ml:3,ex:'US'},
+      {k:'BANK_KEY',l:'Bank Key (ABA/Routing)',req:true,ml:15,ex:'021000021'},
+      {k:'BANK_NAME',l:'Bank Name',req:true,ml:60},
+      {k:'BANK_BRANCH',l:'Branch Name',req:false,ml:40},
+      {k:'CITY',l:'City',req:false,ml:35},
+      {k:'SWIFT_CODE',l:'SWIFT / BIC',req:false,ml:11},
+      {k:'BANK_ACCOUNT',l:'Bank Account Number',req:true,ml:18},
+      {k:'ACCOUNT_HOLDER',l:'Account Holder',req:false,ml:60},
+      {k:'CURRENCY',l:'Account Currency',req:true,ml:5,ex:'USD'},
+      {k:'COMP_CODE',l:'Company Code',req:false,ml:4,ex:'US01'},
+      {k:'GL_ACCOUNT',l:'Bank G/L Account',req:false,ml:10},
+    ]
+  },
+
+  gl_balances:{
+    name:'G/L Balances',sapTable:'BKPF / BSEG',migObj:'G/L Account Balances',bapi:'BAPI_ACC_GL_POSTING_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'GL_ACCOUNT',l:'G/L Account',req:true,ml:10,ex:'0010000001'},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2024'},
+      {k:'PERIOD',l:'Period (01-12)',req:true,ml:2,ex:'12'},
+      {k:'DEBIT_AMT',l:'Debit Amount',req:false,t:'number',ex:'100000.00'},
+      {k:'CREDIT_AMT',l:'Credit Amount',req:false,t:'number',ex:'0.00'},
+      {k:'BALANCE',l:'Balance',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'DOCUMENT_DATE',l:'Document Date',req:true,ml:8,ex:'20241231',t:'date'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,ex:'20241231',t:'date'},
+      {k:'REFERENCE',l:'Reference',req:false,ml:16},
+      {k:'TEXT',l:'Posting Text',req:false,ml:50},
+      {k:'COST_CENTER',l:'Cost Center',req:false,ml:10},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+    ]
+  },
+
+  gl_open_items:{
+    name:'G/L Open Line Items',sapTable:'BSEG / BSIS',migObj:'G/L Open Line Items, Bank Incoming/Outgoing',bapi:'BAPI_ACC_GL_POSTING_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'GL_ACCOUNT',l:'G/L Account',req:true,ml:10},
+      {k:'DOC_TYPE',l:'Document Type',req:true,ml:2,ex:'SA'},
+      {k:'DOCUMENT_DATE',l:'Document Date',req:true,ml:8,t:'date'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'AMOUNT',l:'Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'DR_CR',l:'Debit/Credit',req:true,t:'sel',opts:['S-Debit','H-Credit']},
+      {k:'REFERENCE',l:'Reference',req:false,ml:16},
+      {k:'TEXT',l:'Item Text',req:false,ml:50},
+      {k:'BANK_TYPE',l:'Bank Item Type',req:false,t:'sel',opts:['(blank)-GL','I-Bank Incoming','O-Bank Outgoing']},
+      {k:'COST_CENTER',l:'Cost Center',req:false,ml:10},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+    ]
+  },
+
+  ar_open:{
+    name:'AR Open Balances / Advances',sapTable:'BSID',migObj:'AR Open Balances/Advances',bapi:'BAPI_ACC_DOCUMENT_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'CUSTOMER',l:'Customer Account',req:true,ml:10},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'DOCUMENT_NO',l:'Document Number',req:true,ml:10},
+      {k:'DOC_TYPE',l:'Document Type',req:true,ml:2,ex:'DR'},
+      {k:'DOCUMENT_DATE',l:'Document Date',req:true,ml:8,t:'date'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'DUE_DATE',l:'Baseline/Due Date',req:true,ml:8,t:'date'},
+      {k:'AMOUNT',l:'Open Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'PAYMENT_TERMS',l:'Payment Terms',req:false,ml:4,ex:'NT30'},
+      {k:'REFERENCE',l:'Reference (Invoice No)',req:false,ml:16},
+      {k:'TEXT',l:'Item Text',req:false,ml:50},
+      {k:'ADVANCE_FLAG',l:'Advance / Down Payment',req:false,t:'sel',opts:['(blank)-Invoice','A-Advance']},
+      {k:'SALES_ORDER',l:'Sales Order Ref',req:false,ml:10},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+    ]
+  },
+
+  ap_open:{
+    name:'AP Open Balances / Advances',sapTable:'BSIK',migObj:'AP Open Balances/Advances',bapi:'BAPI_ACC_DOCUMENT_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'VENDOR',l:'Vendor Account',req:true,ml:10},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'DOCUMENT_NO',l:'Document Number',req:true,ml:10},
+      {k:'DOC_TYPE',l:'Document Type',req:true,ml:2,ex:'KR'},
+      {k:'DOCUMENT_DATE',l:'Document Date',req:true,ml:8,t:'date'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'DUE_DATE',l:'Baseline/Due Date',req:true,ml:8,t:'date'},
+      {k:'AMOUNT',l:'Open Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'PAYMENT_TERMS',l:'Payment Terms',req:false,ml:4,ex:'NT30'},
+      {k:'REFERENCE',l:'Reference (PO/Invoice)',req:false,ml:16},
+      {k:'TEXT',l:'Item Text',req:false,ml:50},
+      {k:'PO_NUMBER',l:'PO Reference',req:false,ml:10},
+      {k:'ADVANCE_FLAG',l:'Advance / Down Payment',req:false,t:'sel',opts:['(blank)-Invoice','A-Advance']},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+    ]
+  },
+
+  vendor_master:{
+    name:'Vendor Master Data',sapTable:'BUT000 / LFA1 / LFB1',migObj:'Suppliers (Business Partners)',bapi:'BAPI_BUPA_CREATE_FROM_DATA',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'VENDOR_ACCOUNT',l:'Vendor Account',req:true,ml:10,ex:'0000200001'},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'PURCH_ORG',l:'Purchasing Organization',req:true,ml:4,ex:'US01'},
+      {k:'NAME1',l:'Company Name 1',req:true,ml:35},
+      {k:'NAME2',l:'Company Name 2',req:false,ml:35},
+      {k:'STREET',l:'Street Address',req:false,ml:60},
+      {k:'CITY',l:'City',req:false,ml:35},
+      {k:'STATE',l:'State',req:false,ml:3},
+      {k:'POSTAL_CODE',l:'Postal Code',req:false,ml:10},
+      {k:'COUNTRY',l:'Country',req:true,ml:3,ex:'US'},
+      {k:'TELEPHONE',l:'Telephone',req:false,ml:16},
+      {k:'EMAIL',l:'Email',req:false,ml:241,fmt:'email'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'PAYMENT_TERMS',l:'Payment Terms',req:false,ml:4},
+      {k:'RECON_ACCOUNT',l:'Reconciliation Account (AP)',req:true,ml:10,ex:'0000210000'},
+      {k:'TAX_NUMBER1',l:'EIN / Tax Number 1',req:false,ml:16},
+      {k:'BANK_KEY',l:'Bank ABA / Routing',req:false,ml:15},
+      {k:'BANK_ACCOUNT',l:'Bank Account No.',req:false,ml:18},
+      {k:'PAYMENT_METHOD',l:'Payment Method',req:false,ml:1,ex:'T'},
+    ]
+  },
+
+  fixed_asset_master:{
+    name:'Fixed Asset Master Data',sapTable:'ANLA / ANLZ',migObj:'Fixed Assets',bapi:'BAPI_FIXEDASSET_CREATE1',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'ASSET_NO',l:'Asset Number',req:true,ml:12,ex:'000000001000'},
+      {k:'ASSET_CLASS',l:'Asset Class',req:true,ml:8,ex:'3000'},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'DESCRIPTION',l:'Asset Description',req:true,ml:50},
+      {k:'SERIAL_NO',l:'Serial Number',req:false,ml:18},
+      {k:'CAPITALIZATION_DATE',l:'Capitalization Date',req:true,ml:8,t:'date'},
+      {k:'COST_CENTER',l:'Cost Center',req:false,ml:10},
+      {k:'PLANT',l:'Plant',req:false,ml:4},
+      {k:'LOCATION',l:'Asset Location',req:false,ml:10},
+      {k:'QUANTITY',l:'Quantity',req:false,t:'number',ex:'1'},
+      {k:'UOM',l:'UOM',req:false,ml:3,ex:'EA'},
+      {k:'ORIG_COST',l:'Original Asset Cost',req:true,t:'number'},
+      {k:'ACCUM_DEP',l:'Accumulated Depreciation',req:false,t:'number'},
+      {k:'NBV',l:'Net Book Value',req:false,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'DEP_KEY',l:'Depreciation Key',req:true,ml:4,ex:'LINR'},
+      {k:'USEFUL_LIFE',l:'Useful Life (Years)',req:false,t:'number',ex:'5'},
+      {k:'VENDOR',l:'Acquired From (Vendor)',req:false,ml:10},
+    ]
+  },
+
+  fixed_asset_bal:{
+    name:'Fixed Asset Legacy Balances (till FY22)',sapTable:'ANEK / ANEP',migObj:'Fixed Asset Legacy Balances till FY22',bapi:'BAPI_FIXEDASSET_OVRTAKE_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'ASSET_NO',l:'Asset Number',req:true,ml:12},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2022'},
+      {k:'DEP_AREA',l:'Depreciation Area',req:true,ml:2,ex:'01'},
+      {k:'APC_AMOUNT',l:'APC / Acquisition Cost',req:true,t:'number'},
+      {k:'ACCUM_DEP',l:'Accumulated Depreciation',req:true,t:'number'},
+      {k:'NBV',l:'Net Book Value',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'CAPITALIZATION_DATE',l:'Capitalization Date',req:true,ml:8,t:'date'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+    ]
+  },
+
+  fixed_asset_fy23:{
+    name:'Fixed Asset Postings FY23',sapTable:'ANEK / ANEP',migObj:'Fixed Assets Postings FY23',bapi:'BAPI_FIXEDASSET_OVRTAKE_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'ASSET_NO',l:'Asset Number',req:true,ml:12},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2023'},
+      {k:'TRANS_TYPE',l:'Transaction Type',req:true,ml:3,ex:'100'},
+      {k:'AMOUNT',l:'Transaction Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'DOCUMENT_DATE',l:'Document Date',req:true,ml:8,t:'date'},
+      {k:'DEP_AREA',l:'Depreciation Area',req:true,ml:2,ex:'01'},
+      {k:'REFERENCE',l:'Reference',req:false,ml:16},
+      {k:'TEXT',l:'Text',req:false,ml:50},
+    ]
+  },
+
+  consol_bal:{
+    name:'Consolidation Legacy Balances',sapTable:'SCSA / Group Reporting',migObj:'Consolidation Legacy Balances till Go-live',bapi:'FlexibleUploadTemplate_V2',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'CONS_UNIT',l:'Consolidation Unit',req:true,ml:4,ex:'US01'},
+      {k:'GL_ACCOUNT',l:'G/L Account',req:true,ml:10},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2024'},
+      {k:'PERIOD',l:'Period',req:true,ml:2,ex:'12'},
+      {k:'AMOUNT_LC',l:'Amount Local Currency',req:true,t:'number'},
+      {k:'AMOUNT_GC',l:'Amount Group Currency',req:true,t:'number'},
+      {k:'LC',l:'Local Currency',req:true,ml:5,ex:'USD'},
+      {k:'GC',l:'Group Currency',req:true,ml:5,ex:'USD'},
+      {k:'ITEM_TYPE',l:'Financial Statement Item',req:false,ml:10},
+      {k:'POSTING_LEVEL',l:'Posting Level',req:false,ml:2,ex:'00'},
+    ]
+  },
+
+  consol_trans:{
+    name:'Consolidation Transactions FY23',sapTable:'SCSA / Group Reporting',migObj:'Consolidation Transactions (FY23)',bapi:'01_Unit_Import_Template',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'CONS_UNIT',l:'Consolidation Unit',req:true,ml:4,ex:'US01'},
+      {k:'GL_ACCOUNT',l:'G/L Account',req:true,ml:10},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2023'},
+      {k:'PERIOD',l:'Period',req:true,ml:2,ex:'12'},
+      {k:'AMOUNT',l:'Transaction Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'TRANSACTION_TYPE',l:'Transaction Type',req:false,ml:3},
+      {k:'INTERCOMPANY',l:'Intercompany Partner',req:false,ml:4},
+    ]
+  },
+
+  // ── PS / CRM ──
+  ps_customer:{
+    name:'Customer / Business Partner (PS)',sapTable:'BUT000 / KNA1',migObj:'Customers (Business Partners)',bapi:'BAPI_BUPA_CREATE_FROM_DATA',
+    eaNote:'Based on Persuasive Customer_Data_Template. Exact field structure from actual EA migration template.',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'CLIENT_TYPE',l:'Main Client or Sub-client',req:true,t:'sel',opts:['Main-Client','Sub-Client'],h:'Indicates whether this is a primary client or sub-entity under a main client'},
+      {k:'ELITE_ID',l:'Elite ID',req:true,ml:11,ex:'103944.6000',h:'Legacy Elite system ID — 11 chars max. Format: NNNNNNN.NNNN'},
+      {k:'BP_CATEGORY',l:'Organization / Individual',req:true,t:'sel',opts:['Organization','Individual']},
+      {k:'NAME1',l:'Name 1 (40 chars)',req:true,ml:40,h:'First 40 chars of company name, or blank for individual'},
+      {k:'NAME2',l:'Name 2 (40 chars)',req:false,ml:40,h:'Continuation of company name (chars 41-80)'},
+      {k:'NAME3',l:'Name 3 (40 chars)',req:false,ml:40,h:'Continuation of company name (chars 81-120)'},
+      {k:'FIRST_NAME',l:'First Name (Individual)',req:false,ml:40,h:'Only for Individual BP category'},
+      {k:'LAST_NAME',l:'Last Name (Individual)',req:false,ml:40,h:'Only for Individual BP category'},
+      {k:'DATE_FOUNDED',l:'Date Founded (DD.MM.YYYY)',req:false,ml:10,ex:'01.01.2020',h:'Format: DD.MM.YYYY'},
+      {k:'SEARCH_TERM1',l:'Search Term 1 (20 chars)',req:true,ml:20,h:'First 20 chars of name for SAP search index'},
+      {k:'SEARCH_TERM2',l:'Search Term 2 (20 chars)',req:false,ml:20,h:'Second 20 chars of name for SAP search index'},
+      {k:'STREET',l:'Street Address (60 chars)',req:false,ml:60,ex:'8550 United Plaza Blvd #1001'},
+      {k:'POSTAL_CODE',l:'Postal Code (10 chars)',req:false,ml:10,ex:'70809'},
+      {k:'CITY',l:'City (40 chars)',req:false,ml:40,ex:'Baton Rouge'},
+      {k:'COUNTRY',l:'Country/Region*',req:true,ml:3,ex:'US'},
+      {k:'STATE',l:'State/Region (2-char)',req:false,ml:3,ex:'LA'},
+      {k:'CO_NAME',l:'C/O Name (40 chars)',req:false,ml:40},
+      {k:'STREET2',l:'Street 2 (above street)',req:false,ml:40},
+      {k:'STREET3',l:'Street 3 (above street)',req:false,ml:40},
+      {k:'STREET4',l:'Street 4 (below street)',req:false,ml:40},
+      {k:'STREET5',l:'Street 5 (below street)',req:false,ml:40},
+      {k:'PHONE',l:'Phone Number',req:false,ml:30},
+      {k:'EMAIL',l:'Email (241 chars)',req:false,ml:241,fmt:'email',ex:'partner@Persuasive.com'},
+      {k:'EMAIL2',l:'Additional Email 2',req:false,ml:241,fmt:'email'},
+      {k:'EMAIL3',l:'Additional Email 3',req:false,ml:241,fmt:'email'},
+      {k:'AICPA_CODE',l:'AICPA Code (1 char)',req:false,ml:1,ex:'2',h:'AICPA membership classification code — single character'},
+      {k:'ELITE_CLIENT_ID',l:'Elite Client ID (11 chars)',req:false,ml:11,h:'Numeric Elite client ID from legacy system'},
+      {k:'INDUSTRY',l:'Industry Code (3 chars)',req:false,ml:3,ex:'13',h:'SAP industry sector code'},
+      {k:'PE_OWNERSHIP',l:'Private Equity Ownership',req:false,ml:1,ex:'2'},
+      {k:'SUB_INDUSTRY',l:'Sub-Industry (3 chars)',req:false,ml:3,ex:'79'},
+      {k:'MAIN_CLIENT_SAP',l:'SAP No. of Main-Client (if Sub)',req:false,ml:10,h:'SAP BP number of parent client — only for Sub-Client rows. YM partner function.'},
+      {k:'EMPLOYEE_ID',l:'Employee ID (ER Partner)',req:false,ml:10,ex:'50002243',h:'Responsible employee SAP ID. ER partner function.'},
+      {k:'AUDIT_FLAG',l:'Audit Acceptance Flag',req:false,ml:5},
+      {k:'SERVICE_LINE',l:'Service Line',req:false,ml:60,ex:'ASR Commercial Audit',h:'EA service line: Audit, Tax, Advisory, etc.'},
+    ]
+  },
+
+  ps_contact:{
+    name:'Contact Persons',sapTable:'BUT021 / KNVK',migObj:'Contact Persons',bapi:'BAPI_BUPA_CONTP_ADD',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'BP_NUMBER',l:'Business Partner No.',req:true,ml:10},
+      {k:'CONTACT_FIRST',l:'Contact First Name',req:true,ml:40},
+      {k:'CONTACT_LAST',l:'Contact Last Name',req:true,ml:40},
+      {k:'CONTACT_PHONE',l:'Contact Phone',req:false,ml:30},
+      {k:'CONTACT_EMAIL',l:'Contact Email',req:false,ml:241,fmt:'email'},
+      {k:'DEPARTMENT',l:'Department',req:false,ml:40},
+      {k:'TITLE',l:'Title / Salutation',req:false,ml:30},
+      {k:'IS_PRIMARY',l:'Primary Contact',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+    ]
+  },
+
+  ps_subclient:{
+    name:'Sub-Client Relationships',sapTable:'BUT051 / KNVP',migObj:'BP Relationships',bapi:'BAPI_BUPA_RELATIONSHIPS_ADD',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'SUBCLIENT_BP',l:'Sub-Client SAP BP No.',req:true,ml:10},
+      {k:'MAIN_CLIENT_BP',l:'Main-Client SAP BP No.',req:true,ml:10},
+      {k:'ELITE_SUBCLIENT_ID',l:'Sub-Client Elite ID',req:true,ml:11},
+      {k:'ELITE_MAIN_ID',l:'Main-Client Elite ID',req:false,ml:11},
+      {k:'RELATIONSHIP_TYPE',l:'Relationship Type',req:true,t:'sel',opts:['YM-Sub of Main','ER-Employee Responsible','CR-Contact Relationship']},
+      {k:'VALID_FROM',l:'Valid From',req:true,ml:8,t:'date'},
+      {k:'SERVICE_LINE',l:'Service Line',req:false,ml:60},
+    ]
+  },
+
+  // ── Projects ──
+  wbs_element:{
+    name:'Project / WBS Element',sapTable:'PRPS / PROJ',migObj:'WBS Elements',bapi:'BAPI_PS_INITIALIZATION',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'PROJECT_DEF',l:'Project Definition',req:true,ml:24,ex:'PRJ-2024-001'},
+      {k:'WBS_ELEMENT',l:'WBS Element',req:true,ml:24,ex:'PRJ-2024-001.1.1'},
+      {k:'WBS_DESC',l:'WBS Description',req:true,ml:40},
+      {k:'PROJECT_TYPE',l:'Project Type',req:true,t:'sel',opts:['1-Customer Project','2-Capital Investment','3-Internal Cost']},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'CUSTOMER',l:'Customer (Billing)',req:false,ml:10},
+      {k:'RESP_CC',l:'Resp. Cost Center',req:false,ml:10},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+      {k:'START_DATE',l:'Start Date',req:true,ml:8,t:'date'},
+      {k:'END_DATE',l:'End Date',req:true,ml:8,t:'date'},
+      {k:'PLANNED_COST',l:'Planned Cost',req:false,t:'number'},
+      {k:'PLANNED_REVENUE',l:'Planned Revenue',req:false,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'BILLING_ELEMENT',l:'Billing Element',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+      {k:'ELITE_ID',l:'Elite Project ID',req:false,ml:11,h:'Legacy Elite project reference'},
+    ]
+  },
+
+  wip_balance:{
+    name:'Open WIP / Project Balances',sapTable:'RPSCO / COSB',migObj:'WIP/Project Balances',bapi:'BAPI_ACC_PROJECT_POSTING_POST',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'WBS_ELEMENT',l:'WBS Element',req:true,ml:24},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'FISCAL_YEAR',l:'Fiscal Year',req:true,ml:4,ex:'2024'},
+      {k:'PERIOD',l:'Period',req:true,ml:2,ex:'12'},
+      {k:'COST_ELEMENT',l:'Cost Element',req:true,ml:10},
+      {k:'ACTUAL_COSTS',l:'Actual Costs (WIP)',req:true,t:'number'},
+      {k:'PLAN_COSTS',l:'Planned Costs',req:false,t:'number'},
+      {k:'COMMITMENT',l:'Commitments',req:false,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'POSTING_DATE',l:'Posting Date',req:true,ml:8,t:'date'},
+      {k:'REFERENCE',l:'Reference Doc',req:false,ml:16},
+    ]
+  },
+
+  ps_billing:{
+    name:'PS Billing Plans',sapTable:'FPLT / FFVB',migObj:'PS Billing Plans',bapi:'BAPI_PROJECT_MAINTAIN',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'WBS_ELEMENT',l:'WBS Element',req:true,ml:24},
+      {k:'BILLING_DATE',l:'Billing Date',req:true,ml:8,t:'date'},
+      {k:'BILLING_AMOUNT',l:'Billing Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'BILLING_TYPE',l:'Billing Plan Type',req:true,t:'sel',opts:['1-Milestone','2-Periodic','3-Date-based']},
+      {k:'MILESTONE_DESC',l:'Milestone Description',req:false,ml:40},
+      {k:'CUSTOMER',l:'Bill-to Customer',req:true,ml:10},
+      {k:'COMPLETED',l:'Already Billed',req:false,t:'sel',opts:['X-Yes','(blank)-No']},
+      {k:'INVOICE_REF',l:'Legacy Invoice Reference',req:false,ml:16},
+    ]
+  },
+
+  ps_timesheet:{
+    name:'Employee Project Assignments',sapTable:'CATS / CATSDB',migObj:'Project Time Assignments',bapi:'BAPI_CATIMESHEETMGR_INSERT',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'PERNR',l:'Personnel Number',req:true,ml:8,ex:'00000001'},
+      {k:'WBS_ELEMENT',l:'WBS Element',req:true,ml:24},
+      {k:'COST_CENTER',l:'Cost Center',req:false,ml:10},
+      {k:'ACTIVITY_TYPE',l:'Activity Type',req:false,ml:6},
+      {k:'WORK_DATE',l:'Work Date',req:true,ml:8,t:'date'},
+      {k:'HOURS',l:'Hours',req:true,t:'number',ex:'8.00'},
+      {k:'RATE',l:'Billing Rate (USD/hr)',req:false,t:'number'},
+      {k:'STATUS',l:'Approval Status',req:false,t:'sel',opts:['10-In Process','20-Approved','30-Released','40-Transferred']},
+      {k:'TEXT',l:'Activity Description',req:false,ml:40},
+    ]
+  },
+
+  // ── HR ──
+  employee_master:{
+    name:'Employee Master Data',sapTable:'PA0001/PA0002/PA0006',migObj:'Employees',bapi:'BAPI_EMPLOYEE_ENQUEUE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'PERNR',l:'Personnel Number',req:true,ml:8,ex:'00000001'},
+      {k:'LAST_NAME',l:'Last Name',req:true,ml:40},
+      {k:'FIRST_NAME',l:'First Name',req:true,ml:40},
+      {k:'GENDER',l:'Gender',req:true,t:'sel',opts:['M-Male','F-Female','U-Unknown']},
+      {k:'DOB',l:'Date of Birth (YYYYMMDD)',req:true,ml:8,t:'date'},
+      {k:'HIRE_DATE',l:'Hire Date (YYYYMMDD)',req:true,ml:8,t:'date'},
+      {k:'POSITION',l:'Position',req:true,ml:8},
+      {k:'ORG_UNIT',l:'Org Unit',req:true,ml:8},
+      {k:'COST_CENTER',l:'Cost Center',req:true,ml:10},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+      {k:'PAY_GRADE',l:'Pay Grade',req:false,ml:8},
+      {k:'SSN',l:'SSN (last 4 only)',req:false,ml:4,h:'Store only last 4 digits'},
+      {k:'EMAIL',l:'Work Email',req:false,ml:241,fmt:'email'},
+      {k:'TITLE',l:'Job Title',req:false,ml:40},
+    ]
+  },
+
+  employee_bank:{
+    name:'Employee Bank / Payroll (PA0009)',sapTable:'PA0009',migObj:'Employee Payment Data',bapi:'BAPI_EMPLOYEE_ENQUEUE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'PERNR',l:'Personnel Number',req:true,ml:8},
+      {k:'BANK_COUNTRY',l:'Bank Country',req:true,ml:3,ex:'US'},
+      {k:'BANK_KEY',l:'Bank ABA / Routing',req:true,ml:15},
+      {k:'BANK_ACCOUNT',l:'Bank Account Number',req:true,ml:18},
+      {k:'ACCOUNT_TYPE',l:'Account Type',req:true,t:'sel',opts:['C-Checking','S-Savings']},
+      {k:'PAYMENT_METHOD',l:'Payment Method',req:true,t:'sel',opts:['T-Direct Deposit (ACH)','C-Check']},
+      {k:'PAYROLL_AREA',l:'Payroll Area',req:true,ml:2,ex:'US'},
+      {k:'VALID_FROM',l:'Valid From',req:true,ml:8,t:'date'},
+    ]
+  },
+
+  org_unit:{
+    name:'Org Structure (OM)',sapTable:'HRP1000 / HRP1001',migObj:'Organizational Units',bapi:'RH_INSERT_INFOTYPE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'ORG_UNIT_ID',l:'Org Unit ID',req:true,ml:8,ex:'50000001'},
+      {k:'ORG_UNIT_NAME',l:'Org Unit Name',req:true,ml:40},
+      {k:'PARENT_ORG',l:'Parent Org Unit ID',req:false,ml:8},
+      {k:'VALID_FROM',l:'Valid From',req:true,ml:8,t:'date'},
+      {k:'VALID_TO',l:'Valid To',req:true,ml:8,ex:'99991231',t:'date'},
+      {k:'COST_CENTER',l:'Default Cost Center',req:false,ml:10},
+      {k:'MANAGER_PERNR',l:'Manager Personnel No.',req:false,ml:8},
+      {k:'COMP_CODE',l:'Company Code',req:true,ml:4,ex:'US01'},
+    ]
+  },
+
+  // ── Sales ──
+  sales_order:{
+    name:'Open Sales Orders',sapTable:'VBAK / VBAP',migObj:'Sales Orders',bapi:'BAPI_SALESORDER_CREATEFROMDAT2',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'SO_NUMBER',l:'Sales Order No.',req:true,ml:10},
+      {k:'SO_TYPE',l:'Order Type',req:true,ml:4,ex:'TA'},
+      {k:'SALES_ORG',l:'Sales Organization',req:true,ml:4,ex:'US01'},
+      {k:'CUSTOMER',l:'Sold-to Customer',req:true,ml:10},
+      {k:'ORDER_DATE',l:'Order Date',req:true,ml:8,t:'date'},
+      {k:'LINE_ITEM',l:'Line Item',req:true,ml:6,ex:'000010'},
+      {k:'SERVICE_CODE',l:'Service / Material Code',req:true,ml:40},
+      {k:'QUANTITY',l:'Quantity',req:true,t:'number'},
+      {k:'UOM',l:'UOM',req:true,ml:3,ex:'AU'},
+      {k:'NET_PRICE',l:'Net Price',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'DELIVERY_DATE',l:'Requested Delivery Date',req:false,ml:8,t:'date'},
+      {k:'OPEN_QTY',l:'Open Quantity',req:true,t:'number'},
+      {k:'OPEN_VALUE',l:'Open Value',req:true,t:'number'},
+      {k:'WBS_ELEMENT',l:'WBS Element (PS)',req:false,ml:24},
+      {k:'PROFIT_CENTER',l:'Profit Center',req:false,ml:10},
+    ]
+  },
+
+  open_invoice:{
+    name:'Open Invoices / AR',sapTable:'VBRK / VBRP',migObj:'Billing Documents',bapi:'BAPI_BILLINGDOC_CREATEMULTIPLE',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'INVOICE_NO',l:'Invoice Number',req:true,ml:10},
+      {k:'INVOICE_TYPE',l:'Invoice Type',req:true,ml:4,ex:'F2'},
+      {k:'CUSTOMER',l:'Customer Account',req:true,ml:10},
+      {k:'INVOICE_DATE',l:'Invoice Date',req:true,ml:8,t:'date'},
+      {k:'DUE_DATE',l:'Due Date',req:true,ml:8,t:'date'},
+      {k:'AMOUNT',l:'Invoice Amount',req:true,t:'number'},
+      {k:'OPEN_AMOUNT',l:'Open (Unpaid) Amount',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'SALES_ORDER',l:'Sales Order Ref',req:false,ml:10},
+      {k:'WBS_ELEMENT',l:'WBS Element (PS)',req:false,ml:24},
+      {k:'ELITE_REF',l:'Elite Invoice Reference',req:false,ml:11},
+      {k:'SERVICE_LINE',l:'Service Line',req:false,ml:60},
+    ]
+  },
+
+  price_list:{
+    name:'Price Lists / Conditions',sapTable:'KONP / KONV',migObj:'Pricing Conditions',bapi:'BAPI_PRICES_CONDITIONS',
+    eaPhases:{extraction:'EA',template:'EA',preLoad:'Infosys',signOff:'EA',loading:'Infosys',postLoad:'Infosys',postSignOff:'EA'},
+    fields:[
+      {k:'COND_TYPE',l:'Condition Type',req:true,ml:4,ex:'ZPR0'},
+      {k:'SALES_ORG',l:'Sales Organization',req:true,ml:4,ex:'US01'},
+      {k:'CUSTOMER',l:'Customer',req:false,ml:10},
+      {k:'SERVICE_CODE',l:'Service / Material',req:false,ml:40},
+      {k:'VALID_FROM',l:'Valid From',req:true,ml:8,t:'date'},
+      {k:'VALID_TO',l:'Valid To',req:true,ml:8,ex:'99991231',t:'date'},
+      {k:'RATE',l:'Rate / Price',req:true,t:'number'},
+      {k:'CURRENCY',l:'Currency',req:true,ml:5,ex:'USD'},
+      {k:'UOM',l:'Per UOM',req:false,ml:3,ex:'AU'},
+      {k:'SCALE_QTY',l:'Scale Quantity',req:false,t:'number'},
+    ]
+  }
+};
+
+// ═══ CONNECTIONS & APPROVAL LOGIC ═══
+let connState = { sapSysId:'', sapClient:'', sapUser:'', sapOdata:'', srcType:'SQL Server', n8nUrl:'', pbiUrl:'' };
+
+function showConnectionsModal(){
+  document.getElementById('connSysId').value = connState.sapSysId;
+  document.getElementById('connClient').value = connState.sapClient;
+  document.getElementById('connUser').value = connState.sapUser;
+  document.getElementById('connOdata').value = connState.sapOdata;
+  document.getElementById('connSrcType').value = connState.srcType;
+  document.getElementById('n8nUrl').value = connState.n8nUrl;
+  document.getElementById('pbiUrl').value = connState.pbiUrl;
+  document.getElementById('connMod').classList.add('open');
+}
+
+function saveConnections(){
+  connState.sapSysId = document.getElementById('connSysId').value;
+  connState.sapClient = document.getElementById('connClient').value;
+  connState.sapUser = document.getElementById('connUser').value;
+  connState.sapOdata = document.getElementById('connOdata').value;
+  connState.srcType = document.getElementById('connSrcType').value;
+  connState.n8nUrl = document.getElementById('n8nUrl').value;
+  connState.pbiUrl = document.getElementById('pbiUrl').value;
+  closeModal('connMod');
+}
+
+function autoCorrectData(){
+  const R = rows[cur];
+  if(!R || !R.length) return;
+  let fixedCount = 0;
+  
+  R.forEach(row => {
+    let changed = false;
+    
+    // Auto-Uppercase
+    const upFields = ['COMP_CODE','CURRENCY','COUNTRY','VENDOR_ACCOUNT','VENDOR','CUSTOMER','GL_ACCOUNT','COST_CENTER','PROFIT_CENTER'];
+    upFields.forEach(f => {
+      if(row[f] && typeof row[f] === 'string' && row[f] !== row[f].toUpperCase()){
+        row[f] = row[f].toUpperCase();
+        changed = true;
+      }
+    });
+
+    // Trim whitespace
+    Object.keys(row).forEach(k => {
+      if(row[k] && typeof row[k] === 'string'){
+        const trimmed = row[k].trim();
+        if(row[k] !== trimmed){
+          row[k] = trimmed;
+          changed = true;
+        }
+      }
+    });
+
+    // Splitting NAME1 > 40 chars
+    if(row['NAME1'] && row['NAME1'].length > 40){
+      const n1 = row['NAME1'];
+      const p1 = n1.substring(0, 40);
+      const p2 = n1.substring(40);
+      row['NAME1'] = p1;
+      row['NAME2'] = (row['NAME2'] ? row['NAME2'] + ' ' : '') + p2;
+      if(row['NAME2'].length > 40) row['NAME2'] = row['NAME2'].substring(0, 40);
+      changed = true;
+    }
+
+    // Phone format
+    ['PHONE','TELEPHONE','CONTACT_PHONE'].forEach(f => {
+      if(row[f]){
+        const orig = row[f];
+        const cleaned = orig.replace(/[^\d+]/g, '');
+        if(orig !== cleaned && cleaned !== ''){
+          row[f] = cleaned;
+          changed = true;
+        }
+      }
+    });
+
+    // Cost Center auto-context defaults
+    if(cur === 'cost_center') {
+      if(!row['RESP_PERSON']) { row['RESP_PERSON'] = 'SYSTEM_ADMIN'; changed = true; }
+      if(!row['PROFIT_CTR']) { row['PROFIT_CTR'] = row['COSTCENTER'] || 'DUMMY'; changed = true; }
+      if(!row['DEPARTMENT']) { row['DEPARTMENT'] = 'FINANCE'; changed = true; }
+      if(!row['FUNCTIONAL_AREA']) { row['FUNCTIONAL_AREA'] = 'YB99'; changed = true; }
+    }
+
+    // Generic auto-fill for missing mandatory fields
+    const o = OBJS[cur];
+    o.fields.filter(f=>f.req).forEach(f => {
+      if(!row[f.k] || row[f.k].toString().trim() === '') {
+        let def = '';
+        if(f.ex) def = f.ex;
+        else if(f.t === 'date') def = '20240101';
+        else if(f.t === 'number') def = '1';
+        else if(f.t === 'sel' && f.opts && f.opts.length > 0) def = f.opts[0].split('-')[0];
+        else def = 'DUMMY'; // fallback
+        
+        row[f.k] = def;
+        changed = true;
+      }
+    });
+
+    if(changed) fixedCount++;
+  });
+  
+  if(fixedCount > 0){
+    renderTable();
+    runValidation();
+    alert('Auto-fixed data in ' + fixedCount + ' row(s).');
+  } else {
+    alert('No data required auto-fixing.');
+  }
+}
+
+function removeDuplicates(){
+  const o = OBJS[cur];
+  const R = rows[cur];
+  if(!R || !R.length) return;
+  const seen = new Set();
+  const newR = [];
+  let dupCount = 0;
+  const pk = o.fields[0].k; // Primary key is the first field
+  
+  for(let i=0; i<R.length; i++){
+    const keyVal = R[i][pk];
+    if(keyVal !== undefined && keyVal !== null && keyVal.toString().trim() !== '') {
+      if(seen.has(keyVal)){
+        dupCount++;
+        continue;
+      }
+      seen.add(keyVal);
+    }
+    newR.push(R[i]);
+  }
+  if(dupCount > 0){
+    rows[cur] = newR;
+    vres[cur] = []; // Clear validation results
+    renderTable();
+    renderStats();
+    updateMeta();
+    updateFtrBadge();
+    alert(dupCount + ' duplicate record(s) removed.');
+  } else {
+    alert('No duplicates found.');
+  }
+}
+
+function approveFlow(){
+  const R = rows[cur];
+  const V = vres[cur] || [];
+  if(!R || !R.length){
+    alert('No data to approve.');
+    return;
+  }
+  const errs = V.filter(v=>v.sev==='error').length;
+  if(errs > 0){
+    alert('Cannot approve flow: There are blocking errors. Please resolve them first.');
+    return;
+  }
+  if(confirm('Are you sure you want to approve this flow? This will trigger the N8N agent to load data to the data lake.')){
+    if(connState.n8nUrl){
+      fetch(connState.n8nUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify({ object: cur, recordCount: R.length, sapTarget: connState.sapSysId }),
+        headers: { 'Content-Type': 'application/json' }
+      }).catch(e => console.warn('N8N Trigger simulation:', e));
+    }
+    showApprovalSuccessModal();
+  }
+}
+
+function showApprovalSuccessModal(){
+  document.getElementById('pbiIframe').src = connState.pbiUrl || 'about:blank';
+  document.getElementById('approveMod').classList.add('open');
+}
+
+// ═══ STATE ═══
+let cur='gl_coa', rows={}, rules={}, vres={}, filt='all', expType='cockpit';
+Object.keys(OBJS).forEach(k=>{rows[k]=[];rules[k]=mkDefaultRules(k);vres[k]=[];});
+
+function mkDefaultRules(k){
+  const o=OBJS[k]; if(!o) return [];
+  const r=[
+    {id:'sys_req_'+k,name:'Required Fields',type:'mandatory',field:'__ALL_REQ__',sev:'error',param:'',msg:'Required field is empty',on:true,sys:true},
+    {id:'sys_dup_'+k,name:'Duplicate Key',type:'duplicate',field:o.fields[0].k,sev:'error',param:'',msg:'Duplicate '+o.fields[0].l+' detected',on:true,sys:true},
+    {id:'sys_len_'+k,name:'Field Max Length',type:'length',field:'__ALL__',sev:'error',param:'',msg:'Value exceeds SAP max field length',on:true,sys:true},
+  ];
+  if(k==='ps_customer'){
+    r.push({id:'ea_elite_'+k,name:'Elite ID Format',type:'format',field:'ELITE_ID',sev:'error',param:'^[0-9A-Za-z._-]{1,11}$',msg:'Elite ID must be ≤11 chars (e.g. 103944.6000)',on:true,sys:false});
+    r.push({id:'ea_srch1_'+k,name:'Search Term 1 Max 20 chars',type:'length_field',field:'SEARCH_TERM1',sev:'error',param:'20',msg:'Search Term 1 must not exceed 20 characters (SAP limit)',on:true,sys:false});
+    r.push({id:'ea_srch2_'+k,name:'Search Term 2 Max 20 chars',type:'length_field',field:'SEARCH_TERM2',sev:'warning',param:'20',msg:'Search Term 2 must not exceed 20 characters (SAP limit)',on:true,sys:false});
+    r.push({id:'ea_sub_main_'+k,name:'Sub-Client must have Main-Client SAP No.',type:'conditional',field:'MAIN_CLIENT_SAP',sev:'error',param:'CLIENT_TYPE=Sub-Client',msg:'Sub-Client records must have a Main-Client SAP No. (YM partner function)',on:true,sys:false});
+    r.push({id:'ea_org_name_'+k,name:'Org must have Name 1',type:'conditional',field:'NAME1',sev:'error',param:'BP_CATEGORY=Organization',msg:'Organization BP must have Name 1 populated',on:true,sys:false});
+    r.push({id:'ea_ind_name_'+k,name:'Individual must have First+Last Name',type:'conditional_ind',field:'FIRST_NAME',sev:'error',param:'',msg:'Individual BP must have First Name and Last Name',on:true,sys:false});
+    r.push({id:'ea_email_'+k,name:'Email Format',type:'format',field:'EMAIL',sev:'warning',param:'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$',msg:'Email format invalid',on:true,sys:false});
+    r.push({id:'ea_aicpa_'+k,name:'AICPA Code 1 Char',type:'length_field',field:'AICPA_CODE',sev:'warning',param:'1',msg:'AICPA Code must be exactly 1 character',on:true,sys:false});
+  }
+  if(k==='gl_balances'||k==='gl_open_items'){
+    r.push({id:'ea_gl_bal_'+k,name:'Debit & Credit cannot both be non-zero',type:'business',field:'DEBIT_AMT',sev:'warning',param:'',msg:'Both debit and credit have values — verify GL posting',on:true,sys:false});
+  }
+  if(k==='fixed_asset_bal'||k==='fixed_asset_master'){
+    r.push({id:'ea_nbv_'+k,name:'NBV = APC − Accum.Dep',type:'business',field:'NBV',sev:'error',param:'',msg:'Net Book Value must equal APC minus Accumulated Depreciation',on:true,sys:false});
+  }
+  if(k==='wbs_element'){
+    r.push({id:'ea_wbs_dates_'+k,name:'WBS End Date after Start Date',type:'business',field:'END_DATE',sev:'error',param:'',msg:'End Date must be after Start Date',on:true,sys:false});
+    r.push({id:'ea_wbs_cc_'+k,name:'Valid Cost Center',type:'cross_object',field:'RESP_CC',sev:'warning',param:'cost_center=COSTCENTER',msg:'Cost Center not found in Cost Center payload',on:true,sys:false});
+  }
+  if(k==='sales_order'){
+    r.push({id:'ea_so_cust_'+k,name:'Valid Customer',type:'cross_object',field:'CUSTOMER',sev:'warning',param:'ps_customer=ELITE_ID',msg:'Customer not found in PS Customer payload',on:true,sys:false});
+  }
+  if(k==='ap_open'){
+    r.push({id:'ea_ap_vend_'+k,name:'Valid Vendor',type:'cross_object',field:'VENDOR',sev:'warning',param:'vendor_master=VENDOR_ACCOUNT',msg:'Vendor not found in Vendor Master payload',on:true,sys:false});
+  }
+  if(k==='gl_balances'){
+    r.push({id:'ea_gl_cc_'+k,name:'Valid Cost Center',type:'cross_object',field:'COST_CENTER',sev:'warning',param:'cost_center=COSTCENTER',msg:'Cost Center not found in Cost Center payload',on:true,sys:false});
+  }
+  if(k==='cost_center'){
+    r.push({id:'ea_cc_date_'+k,name:'Valid To > Valid From',type:'business',field:'VALID_TO',sev:'error',param:'',msg:'Valid To date must be after Valid From date',on:true,sys:false});
+    r.push({id:'ea_cc_comp_'+k,name:'Company Code must be US01',type:'format',field:'COMP_CODE',sev:'error',param:'^US01$',msg:'EA Company Code must be US01',on:true,sys:false});
+    r.push({id:'ea_cc_cat_'+k,name:'Valid Cost Center Category',type:'format',field:'CC_TYPE',sev:'error',param:'^[A-G].*',msg:'Cost Center Category must start with A through G',on:true,sys:false});
+    r.push({id:'ea_cc_hier_'+k,name:'Standard Hierarchy must be EA_CC',type:'format',field:'HIERARCHY',sev:'warning',param:'^EA_CC$',msg:'Standard Hierarchy should typically be EA_CC',on:true,sys:false});
+    r.push({id:'ea_cc_prof_'+k,name:'Cost Center = Profit Center',type:'business',field:'PROFIT_CTR',sev:'warning',param:'',msg:'Profit Center typically matches Cost Center',on:true,sys:false});
+  }
+  return r;
+}
+
+// ═══ SIDEBAR ═══
+function toggleGrp(el){
+  const items=el.nextElementSibling;
+  const chev=el.querySelector('.grp-chev');
+  const hidden=items.style.display==='none';
+  items.style.display=hidden?'block':'none';
+  chev.style.transform=hidden?'':'rotate(-90deg)';
+}
+function filterSidebar(q){
+  document.querySelectorAll('.obj-row').forEach(r=>{
+    const s=(r.dataset.search||r.textContent).toLowerCase();
+    r.style.display=s.includes(q.toLowerCase())?'':'none';
+  });
+}
+
+// ═══ LOAD OBJECT ═══
+function loadObj(k){
+  document.getElementById('reconDash').style.display='none';
+  document.getElementById('reconNavBtn').classList.remove('active');
+  cur=k;
+  document.querySelectorAll('.obj-row').forEach(r=>{
+    r.classList.toggle('active',r.getAttribute('onclick')===`loadObj('${k}')`);
+  });
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('tabs').style.display='flex';
+  document.getElementById('welcomeWrap').style.display='none';
+  const oa=document.getElementById('objArea');
+  oa.style.display='flex';oa.style.flexDirection='column';
+  const o=OBJS[k];
+  document.getElementById('objTitle').textContent=o.name;
+  updateMeta();
+  renderTable();renderStats();renderRules();renderMapping();renderTracker();renderChecklist();
+  switchTab('data');
+}
+
+function updateMeta(){
+  const o=OBJS[cur];const n=rows[cur].length;
+  document.getElementById('objMeta').innerHTML=
+    `<span><i class="ti ti-table" aria-hidden="true"></i>${o.sapTable}</span>`+
+    `<span><i class="ti ti-database" aria-hidden="true"></i>${o.migObj}</span>`+
+    `<span><i class="ti ti-code" aria-hidden="true"></i>${o.bapi}</span>`+
+    `<span><i class="ti ti-files" aria-hidden="true"></i>${n} record${n!==1?'s':''}</span>`;
+}
+
+// ═══ TABS ═══
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('act'));
+  document.getElementById('tab-'+t).classList.add('act');
+  document.getElementById('panel-'+t).classList.add('act');
+}
+
+// ═══ TABLE ═══
+function renderTable(){
+  const o=OBJS[cur];
+  let hdr='<tr><th style="width:28px">#</th>';
+  o.fields.forEach(f=>{hdr+=`<th class="${f.req?'rq':''}" title="${f.h||f.l}">${f.l}</th>`;});
+  hdr+='<th style="width:60px">Status</th><th style="width:28px"></th></tr>';
+  document.getElementById('tHead').innerHTML=hdr;
+  renderRows();
+}
+
+function renderRows(){
+  const o=OBJS[cur]; const R=rows[cur]; const V=vres[cur]||[];
+  const tbody=document.getElementById('tBody');
+  const q=(document.getElementById('tblSearch').value||'').toLowerCase();
+  let html='';
+  R.forEach((row,ri)=>{
+    const rv=V.filter(v=>v.ri===ri);
+    const hasE=rv.some(v=>v.sev==='error');
+    const hasW=rv.some(v=>v.sev==='warning');
+    const isDup=rv.some(v=>v.type==='duplicate');
+    const hasDat=Object.values(row).some(x=>x);
+    if(filt==='err'&&!hasE) return;
+    if(filt==='war'&&!hasW) return;
+    if(filt==='dup'&&!isDup) return;
+    if(filt==='ok'&&(hasE||hasW)) return;
+    if(q&&!Object.values(row).some(v=>(v||'').toString().toLowerCase().includes(q))) return;
+    let badge=isDup?'<span class="sbadge dp">DUP</span>':hasE?'<span class="sbadge er">ERR</span>':hasW?'<span class="sbadge wa">WARN</span>':hasDat?'<span class="sbadge ok">OK</span>':'<span class="sbadge nw">NEW</span>';
+    html+=`<tr>`;
+    html+=`<td class="row-no">${ri+1}</td>`;
+    o.fields.forEach(f=>{
+      const val=row[f.k]||'';
+      const ferr=rv.find(v=>v.field===f.k);
+      const cls=ferr?(ferr.sev==='error'?'er':'wa'):'';
+      const title=ferr?ferr.msg:'';
+      if(f.t==='sel'){
+        const opts=f.opts.map(opt=>`<option value="${opt}" ${opt===val||opt.split('-')[0]===val?'selected':''}>${opt}</option>`).join('');
+        html+=`<td><select class="ci ${cls}" onchange="setCell(${ri},'${f.k}',this.value)" title="${title}"><option value=""></option>${opts}</select></td>`;
+      } else {
+        html+=`<td><input type="${f.t==='number'?'number':'text'}" class="ci ${cls}" value="${val}" placeholder="${f.ex||''}" title="${title}" onchange="setCell(${ri},'${f.k}',this.value)"></td>`;
+      }
+    });
+    html+=`<td>${badge}</td>`;
+    html+=`<td><button onclick="delRow(${ri})" style="border:none;background:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px;padding:2px"><i class="ti ti-trash" aria-hidden="true"></i></button></td>`;
+    html+='</tr>';
+  });
+  if(!html) html=`<tr><td colspan="${o.fields.length+3}" style="text-align:center;padding:20px;color:var(--color-text-tertiary);font-size:12px">No records match. Click "Add row" or "Sample Data" to begin.</td></tr>`;
+  tbody.innerHTML=html;
+}
+
+function setCell(ri,k,v){rows[cur][ri][k]=v;updateMeta();updateFtrBadge();}
+function addRow(){rows[cur].push({});renderRows();updateMeta();updateFtrBadge();}
+function delRow(ri){rows[cur].splice(ri,1);renderRows();renderStats();updateMeta();updateFtrBadge();}
+function clearData(){if(confirm('Clear all data for this object?')){rows[cur]=[];vres[cur]=[];renderTable();renderStats();updateMeta();updateFtrBadge();}}
+function setFilt(f){
+  filt=f;
+  ['all','err','war','dup','ok'].forEach(x=>document.getElementById('fb-'+x).classList.remove('on','e','w','d'));
+  const el=document.getElementById('fb-'+f);
+  el.classList.add('on');
+  if(f==='err') el.classList.add('e');
+  if(f==='war') el.classList.add('w');
+  if(f==='dup') el.classList.add('d');
+  renderRows();
+}
+function filterRows(q){renderRows();}
+
+// ═══ STATS ═══
+function renderStats(){
+  const R=rows[cur]; const V=vres[cur]||[];
+  const tot=R.length;
+  const errc=[...new Set(V.filter(v=>v.sev==='error').map(v=>v.ri))].length;
+  const warnc=[...new Set(V.filter(v=>v.sev==='warning').map(v=>v.ri))].length;
+  const dupc=[...new Set(V.filter(v=>v.type==='duplicate').map(v=>v.ri))].length;
+  const ready=R.filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error')).length;
+  const pct=tot?Math.round(ready/tot*100):0;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Total Records</div><div class="stat-val b">${tot}</div></div>
+    <div class="stat"><div class="stat-lbl">Export Ready</div><div class="stat-val g">${ready}</div></div>
+    <div class="stat"><div class="stat-lbl">Error Rows</div><div class="stat-val ${errc?'r':'gr'}">${errc}</div></div>
+    <div class="stat"><div class="stat-lbl">Warning Rows</div><div class="stat-val ${warnc?'a':'gr'}">${warnc}</div></div>
+    <div class="stat"><div class="stat-lbl">Duplicates</div><div class="stat-val ${dupc?'m':'gr'}">${dupc}</div></div>
+    <div class="stat"><div class="stat-lbl">Completeness</div><div class="stat-val ${pct===100?'g':pct>50?'a':'r'}">${pct}%</div>
+      <div class="prog"><div class="prog-fill ${pct===100?'g':pct>50?'a':'r'}" style="width:${pct}%"></div></div>
+    </div>`;
+  const vb=document.getElementById('vbadge');
+  const ve=V.filter(v=>v.sev==='error').length;
+  const vw=V.filter(v=>v.sev==='warning').length;
+  if(ve>0){vb.style.display='';vb.className='badge e';vb.textContent=ve;}
+  else if(vw>0){vb.style.display='';vb.className='badge w';vb.textContent=vw;}
+  else vb.style.display='none';
+}
+function updateFtrBadge(){
+  const tot=Object.values(rows).reduce((a,b)=>a+b.length,0);
+  document.getElementById('ftrRec').textContent=tot+' records';
+  const errs=Object.values(vres).flat().filter(v=>v.sev==='error').length;
+  document.getElementById('ftrErr').textContent=errs?errs+' errors':'';
+  // update sidebar counts
+  Object.keys(OBJS).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el) el.textContent=rows[k].length;
+  });
+}
+
+// ═══ VALIDATION ENGINE ═══
+function runValidation(){
+  const o=OBJS[cur]; const R=rows[cur]; const Rules=rules[cur];
+  const results=[];
+  const seen={};
+  R.forEach((row,ri)=>{
+    // Required fields
+    o.fields.filter(f=>f.req).forEach(f=>{
+      const v=row[f.k];
+      if(v===undefined||v===null||v.toString().trim()===''){
+        results.push({ri,field:f.k,sev:'error',type:'mandatory',msg:`${f.l} is required`,rule:'SAP Required'});
+      }
+    });
+    // Max length
+    o.fields.filter(f=>f.ml).forEach(f=>{
+      const v=(row[f.k]||'').toString();
+      if(v&&v.length>f.ml) results.push({ri,field:f.k,sev:'error',type:'length',msg:`${f.l}: max ${f.ml} chars (current: ${v.length})`,rule:'Max Length'});
+    });
+    // Number
+    o.fields.filter(f=>f.t==='number').forEach(f=>{
+      const v=row[f.k];
+      if(v!==undefined&&v!==''&&isNaN(Number(v))) results.push({ri,field:f.k,sev:'error',type:'format',msg:`${f.l}: must be numeric`,rule:'Number Type'});
+    });
+    // Email
+    o.fields.filter(f=>f.fmt==='email').forEach(f=>{
+      const v=row[f.k];
+      if(v&&!/.+@.+\..+/.test(v)) results.push({ri,field:f.k,sev:'warning',type:'format',msg:`${f.l}: invalid email format`,rule:'Email Format'});
+    });
+    // Duplicate on key field
+    const kv=row[o.fields[0].k];
+    if(kv){
+      if(seen[kv]!==undefined){
+        results.push({ri,field:o.fields[0].k,sev:'error',type:'duplicate',msg:`Duplicate ${o.fields[0].l}: "${kv}" (also row ${seen[kv]+1})`,rule:'Duplicate Key'});
+        if(!results.find(r=>r.ri===seen[kv]&&r.type==='duplicate'&&r.field===o.fields[0].k))
+          results.push({ri:seen[kv],field:o.fields[0].k,sev:'error',type:'duplicate',msg:`Duplicate ${o.fields[0].l}: "${kv}" (also row ${ri+1})`,rule:'Duplicate Key'});
+      } else seen[kv]=ri;
+    }
+    // Custom EA rules
+    Rules.filter(r=>r.on&&!r.sys).forEach(rule=>{
+      if(rule.type==='format'&&rule.param){
+        const v=row[rule.field];
+        if(v&&!new RegExp(rule.param).test(v))
+          results.push({ri,field:rule.field,sev:rule.sev,type:'custom',msg:rule.msg,rule:rule.name});
+      }
+      if(rule.type==='length_field'){
+        const ml=parseInt(rule.param);
+        const v=(row[rule.field]||'').toString();
+        if(v.length>ml) results.push({ri,field:rule.field,sev:rule.sev,type:'custom',msg:rule.msg,rule:rule.name});
+      }
+      if(rule.type==='conditional'&&rule.param){
+        const [cf,cv]=rule.param.split('=');
+        if(row[cf]===cv&&!(row[rule.field]||'').toString().trim())
+          results.push({ri,field:rule.field,sev:rule.sev,type:'custom',msg:rule.msg,rule:rule.name});
+      }
+      if(rule.type==='conditional_ind'){
+        if(row['BP_CATEGORY']==='Individual'&&(!(row['FIRST_NAME']||'').trim()||(!(row['LAST_NAME']||'').trim())))
+          results.push({ri,field:'FIRST_NAME',sev:rule.sev,type:'custom',msg:rule.msg,rule:rule.name});
+      }
+      if(rule.type==='cross_object'&&rule.param){
+        const v=row[rule.field];
+        if(v){
+          const [tgtObj, tgtField] = rule.param.split('=');
+          const tgtRows = rows[tgtObj] || [];
+          if(!tgtRows.some(tr => tr[tgtField] === v)){
+             results.push({ri,field:rule.field,sev:rule.sev,type:'cross_object',msg:rule.msg,rule:rule.name});
+          }
+        }
+      }
+    });
+    // SAP business checks
+    if(cur==='gl_balances'||cur==='gl_open_items'){
+      const d=Number(row.DEBIT_AMT||0),c=Number(row.CREDIT_AMT||0);
+      if(d>0&&c>0) results.push({ri,field:'CREDIT_AMT',sev:'warning',type:'business',msg:'Both debit and credit are non-zero — verify posting logic',rule:'GL Balance'});
+    }
+    if(cur==='fixed_asset_bal'||cur==='fixed_asset_master'){
+      const apc=Number(row.ORIG_COST||row.APC_AMOUNT||0);
+      const dep=Number(row.ACCUM_DEP||0);
+      const nbv=Number(row.NBV||row.NET_BOOK_VALUE||0);
+      if(apc&&dep&&Math.abs((apc-dep)-nbv)>0.01)
+        results.push({ri,field:'NBV',sev:'error',type:'business',msg:`NBV (${nbv}) ≠ APC (${apc}) − Dep (${dep}) = ${apc-dep}`,rule:'Asset Integrity'});
+    }
+    if(cur==='wbs_element'){
+      if(row.START_DATE&&row.END_DATE&&row.START_DATE>row.END_DATE)
+        results.push({ri,field:'END_DATE',sev:'error',type:'business',msg:'End Date must be after Start Date',rule:'Date Range'});
+    }
+    if(cur==='ps_customer'){
+      if(row.BP_CATEGORY==='Organization'&&!(row.NAME1||'').trim())
+        results.push({ri,field:'NAME1',sev:'error',type:'business',msg:'Organization BP: Name 1 is mandatory',rule:'EA BP Rule'});
+      if((row.SEARCH_TERM1||'').length>20)
+        results.push({ri,field:'SEARCH_TERM1',sev:'error',type:'business',msg:'Search Term 1 exceeds 20 chars — SAP will truncate or error',rule:'EA BP Rule'});
+    }
+    if(cur==='cost_center'){
+      if(row.VALID_FROM&&row.VALID_TO&&row.VALID_FROM>row.VALID_TO)
+        results.push({ri,field:'VALID_TO',sev:'error',type:'business',msg:'Valid To date must be after Valid From date',rule:'Date Range'});
+      if(row.PROFIT_CTR&&row.COSTCENTER&&row.PROFIT_CTR!==row.COSTCENTER&&row.PROFIT_CTR!=='DUMMY')
+        results.push({ri,field:'PROFIT_CTR',sev:'warning',type:'business',msg:'Profit Center ('+row.PROFIT_CTR+') differs from Cost Center ('+row.COSTCENTER+')',rule:'EA BP Rule'});
+    }
+  });
+  vres[cur]=results;
+  renderStats();renderRows();renderValPanel();updateFtrBadge();renderChecklist();
+  switchTab('validation');
+}
+
+function renderValPanel(){
+  const V=vres[cur];
+  if(!V.length){
+    document.getElementById('valContent').innerHTML='<div class="val-grp-title ok" style="margin-bottom:0"><i class="ti ti-circle-check" aria-hidden="true"></i>All checks passed — data is ready for export</div>';
+    return;
+  }
+  const errs=V.filter(v=>v.sev==='error');
+  const warns=V.filter(v=>v.sev==='warning');
+  let html='';
+  if(errs.length){
+    html+=`<div class="val-grp"><div class="val-grp-title er"><i class="ti ti-circle-x" aria-hidden="true"></i>Errors — must fix before export (${errs.length} issues across ${[...new Set(errs.map(v=>v.ri))].length} rows)</div>`;
+    errs.forEach(v=>{
+      html+=`<div class="val-item er"><i class="ti ti-circle-x val-icon er" aria-hidden="true"></i><div><div class="val-title">${v.msg}</div><div class="val-desc">Rule: ${v.rule}</div><div class="val-loc">Row ${v.ri+1} · Field: ${v.field}</div></div></div>`;
+    });
+    html+='</div>';
+  }
+  if(warns.length){
+    html+=`<div class="val-grp"><div class="val-grp-title wa"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Warnings — review recommended (${warns.length} issues across ${[...new Set(warns.map(v=>v.ri))].length} rows)</div>`;
+    warns.forEach(v=>{
+      html+=`<div class="val-item wa"><i class="ti ti-alert-triangle val-icon wa" aria-hidden="true"></i><div><div class="val-title">${v.msg}</div><div class="val-desc">Rule: ${v.rule}</div><div class="val-loc">Row ${v.ri+1} · Field: ${v.field}</div></div></div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('valContent').innerHTML=html;
+}
+
+// ═══ RULES ═══
+function renderRules(){
+  const R=rules[cur];
+  let html='';
+  R.forEach(r=>{
+    const sc=r.sev==='error'?'er':r.sev==='warning'?'wa':'in';
+    html+=`<div class="rule-card">
+      <div class="rule-hdr">
+        <div>
+          <div class="rule-name">${r.name} ${r.sys?'<span class="tag in">SAP System</span>':''} ${!r.sys&&r.id.startsWith('ea_')?'<span class="tag ea">EA Specific</span>':''}</div>
+          <div class="rule-tags">
+            <span class="tag ${sc}">${r.sev}</span>
+            <span class="tag">${r.type}</span>
+            ${r.field&&r.field!=='__ALL_REQ__'&&r.field!=='__ALL__'?`<span class="tag" style="font-family:var(--font-mono);font-size:10px">${r.field}</span>`:''}
+            ${r.param?`<span class="tag" style="font-family:var(--font-mono);font-size:10px">${r.param.substring(0,28)}${r.param.length>28?'…':''}</span>`:''}
+          </div>
+          ${r.msg?`<div class="rule-msg">${r.msg}</div>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${!r.sys?`<button onclick="delRule('${r.id}')" style="border:none;background:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px"><i class="ti ti-trash" aria-hidden="true"></i></button>`:''}
+          <label class="toggle"><input type="checkbox" ${r.on?'checked':''} onchange="toggleRule('${r.id}',this.checked)"><span class="tslider"></span></label>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('rulesBody').innerHTML=html||'<div style="text-align:center;padding:20px;color:var(--color-text-tertiary);font-size:12px">No rules. Click New Rule.</div>';
+}
+function toggleRule(id,v){const r=rules[cur].find(r=>r.id===id);if(r) r.on=v;}
+function delRule(id){rules[cur]=rules[cur].filter(r=>r.id!==id);renderRules();}
+function showNewRule(){
+  const o=OBJS[cur];
+  document.getElementById('rField').innerHTML=o.fields.map(f=>`<option value="${f.k}">${f.l} (${f.k})</option>`).join('');
+  document.getElementById('rName').value='';document.getElementById('rParam').value='';document.getElementById('rMsg').value='';
+  document.getElementById('ruleMod').classList.add('open');
+}
+function saveRule(){
+  const name=document.getElementById('rName').value.trim();
+  if(!name){alert('Name required');return;}
+  const sel=document.getElementById('rField');
+  const field=[...sel.selectedOptions].map(o=>o.value).join(',');
+  rules[cur].push({id:'cu_'+Date.now(),name,type:document.getElementById('rType').value,sev:document.getElementById('rSev').value,field,param:document.getElementById('rParam').value,msg:document.getElementById('rMsg').value,on:true,sys:false});
+  renderRules();closeModal('ruleMod');
+}
+
+// ═══ MAPPING ═══
+function renderMapping(){
+  const o=OBJS[cur];
+  let h='<tr><th>SAP Field Key</th><th>Label</th><th>Req</th><th>Type</th><th>Max Len</th><th>Source Column Name</th><th>Transformation</th></tr>';
+  document.getElementById('mapHead').innerHTML=h;
+  let b='';
+  o.fields.forEach(f=>{
+    b+=`<tr>
+      <td class="fk">${f.k}</td>
+      <td>${f.l}</td>
+      <td>${f.req?'<span class="req-star">Yes</span>':'<span style="color:var(--color-text-tertiary)">No</span>'}</td>
+      <td style="color:var(--color-text-secondary)">${f.t==='sel'?'Dropdown':f.t==='number'?'Number':f.t==='date'?'Date (YYYYMMDD)':'Text'}</td>
+      <td style="text-align:center;color:var(--color-text-secondary)">${f.ml||'—'}</td>
+      <td><input class="ci" value="${f.k}" style="border:0.5px solid var(--color-border-secondary);border-radius:4px;padding:3px 6px" placeholder="Source column"></td>
+      <td><select class="ci" style="border:0.5px solid var(--color-border-secondary);border-radius:4px;padding:3px 6px">
+        <option>Direct map</option><option>UPPERCASE</option><option>Trim whitespace</option>
+        <option>Zero-pad left</option><option>Date → YYYYMMDD</option><option>DD.MM.YYYY → YYYYMMDD</option>
+        <option>Split at 40 chars</option><option>Remove special chars</option>
+      </select></td>
+    </tr>`;
+  });
+  document.getElementById('mapBody').innerHTML=b;
+  document.getElementById('mapMeta').innerHTML=
+    `<strong>SAP Table:</strong> ${o.sapTable} &nbsp;|&nbsp; <strong>Migration Cockpit Object:</strong> ${o.migObj} &nbsp;|&nbsp; <strong>BAPI:</strong> <code style="font-family:var(--font-mono)">${o.bapi}</code>`+
+    (o.eaNote?`<br><strong>EA Note:</strong> ${o.eaNote}`:'');
+}
+
+// ═══ TRACKER ═══
+function renderTracker(){
+  const phases=[
+    {key:'extraction',label:'Data Extraction',icon:'ti-database-export'},
+    {key:'template',label:'Data in Template',icon:'ti-file-spreadsheet'},
+    {key:'preLoad',label:'Pre-Load Report',icon:'ti-report'},
+    {key:'signOff',label:'Pre-Load Sign-off',icon:'ti-writing'},
+    {key:'loading',label:'Loading',icon:'ti-upload'},
+    {key:'postLoad',label:'Post-Load Report',icon:'ti-chart-bar'},
+    {key:'postSignOff',label:'Post-Load Sign-off',icon:'ti-circle-check'},
+  ];
+  // show all objects in the current group
+  const allObjs=Object.entries(OBJS);
+  let html='';
+  allObjs.forEach(([k,o])=>{
+    const ph=o.eaPhases||{};
+    html+=`<div class="tracker-card">
+      <div class="tracker-card-title"><i class="ti ti-table" aria-hidden="true"></i>${o.name.substring(0,28)}${o.name.length>28?'…':''}</div>
+      <div class="tracker-card-sub">${o.sapTable}</div>
+      ${phases.map(p=>{
+        const owner=ph[p.key]||'—';
+        const hasDat=rows[k].length>0;
+        const status=p.key==='extraction'?(hasDat?'done':'pend'):p.key==='template'?(hasDat?'done':'pend'):'pend';
+        return `<div class="phase-row">
+          <span>${p.label}</span>
+          <span style="display:flex;align-items:center;gap:4px">
+            <span class="phase-owner">${owner}</span>
+            <span class="phase-status ${status}">${status==='done'?'Done':status==='prog'?'In Progress':'Pending'}</span>
+          </span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  });
+  document.getElementById('trackerGrid').innerHTML=html;
+}
+
+// ═══ EXPORT ═══
+function selExp(el,t){
+  document.querySelectorAll('.exp-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');expType=t;
+}
+function gotoExport(){renderChecklist();switchTab('export');}
+function renderChecklist(){
+  const R=rows[cur]; const V=vres[cur]||[];
+  const tot=R.length;
+  const errs=V.filter(v=>v.sev==='error').length;
+  const ready=R.filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error')).length;
+  const checks=[
+    {ok:tot>0,label:'Records loaded',detail:`${tot} record(s)`},
+    {ok:V.length>0,label:'Validation run',detail:V.length>0?'Complete':'Not yet run — click Validate All'},
+    {ok:errs===0,label:'No blocking errors',detail:errs===0?'Clear':errs+' error(s) must be resolved'},
+    {ok:ready>0,label:'Export-ready records',detail:`${ready} of ${tot}`},
+  ];
+  document.getElementById('exportChecklist').innerHTML=checks.map(c=>`
+    <div class="checklist-item">
+      <i class="ti ${c.ok?'ti-circle-check':'ti-circle-x'}" style="color:${c.ok?'#3B6D11':'#A32D2D'};font-size:16px" aria-hidden="true"></i>
+      <span style="flex:1;font-weight:500">${c.label}</span>
+      <span style="color:var(--color-text-secondary)">${c.detail}</span>
+    </div>`).join('');
+}
+function doExport(){
+  const o=OBJS[cur]; const R=rows[cur]; const V=vres[cur]||[];
+  if(!R.length){alert('No data to export.');return;}
+  const ready=R.filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error'));
+  const fields=o.fields.map(f=>f.k);
+  if(expType==='csv'||expType==='cockpit'){
+    const hdr=o.fields.map(f=>f.l).join(',');
+    const body=ready.map(row=>fields.map(k=>{
+      const v=(row[k]||'').toString();return v.includes(',')?`"${v}"`:v;
+    }).join(',')).join('\n');
+    download(`EA_SAP_${cur}_${today()}.csv`,hdr+'\n'+body,'text/csv');
+  } else if(expType==='api'){
+    const payload=JSON.stringify({migrationObject:cur,sapTable:o.sapTable,bapi:o.bapi,migCockpitObj:o.migObj,exportedAt:new Date().toISOString(),readyRecords:ready.length,records:ready},null,2);
+    download(`EA_SAP_${cur}_API_${today()}.json`,payload,'application/json');
+  } else if(expType==='idoc'){
+    const seg=cur.replace('_','').toUpperCase().substring(0,8);
+    const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<IDOC BEGIN="1">\n<EDI_DC40>\n  <TABNAM>EDI_DC40</TABNAM>\n  <MANDT>100</MANDT>\n  <IDOCTYP>MIGRATION01</IDOCTYP>\n  <MESTYP>${cur.toUpperCase()}</MESTYP>\n</EDI_DC40>\n${ready.map(row=>`<E1${seg} SEGMENT="1">\n${o.fields.map(f=>`  <${f.k}>${row[f.k]||''}</${f.k}>`).join('\n')}\n</E1${seg}>`).join('\n')}\n</IDOC>`;
+    download(`EA_SAP_${cur}_IDOC_${today()}.xml`,xml,'application/xml');
+  }
+}
+function copyPayload(){
+  const o=OBJS[cur]; const R=rows[cur]; const V=vres[cur]||[];
+  const ready=R.filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error'));
+  const p=JSON.stringify({bapi:o.bapi,object:cur,records:ready},null,2);
+  navigator.clipboard.writeText(p).then(()=>alert('API payload copied!')).catch(()=>{});
+}
+function download(name,content,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+}
+function today(){return new Date().toISOString().split('T')[0];}
+
+// ═══ IMPORT ═══
+function showImport(){document.getElementById('importMod').classList.add('open');}
+function handleFile(inp){
+  const f=inp.files[0];if(!f) return;
+  const r=new FileReader();r.onload=e=>{document.getElementById('pasteArea').value=e.target.result;};r.readAsText(f);
+}
+function importPasted(){
+  const text=document.getElementById('pasteArea').value.trim();if(!text){closeModal('importMod');return;}
+  const lines=text.split('\n'); const hdrs=lines[0].split(',').map(h=>h.trim().replace(/"/g,''));
+  const o=OBJS[cur]; const fmap={};
+  hdrs.forEach((h,i)=>{
+    const m=o.fields.find(f=>f.k===h||f.l.toLowerCase()===h.toLowerCase()||f.k.toLowerCase()===h.toLowerCase());
+    if(m) fmap[i]=m.k;
+  });
+  const nr=lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=line.split(',').map(v=>v.trim().replace(/"/g,''));
+    const row={};vals.forEach((v,i)=>{if(fmap[i]) row[fmap[i]]=v;});return row;
+  });
+  rows[cur]=[...rows[cur],...nr];
+  renderTable();renderStats();updateMeta();updateFtrBadge();closeModal('importMod');
+}
+
+// ═══ SAMPLE DATA ═══
+function loadSample(){
+  const samples={
+    ps_customer:[
+      {CLIENT_TYPE:'Sub-Client',ELITE_ID:'103944.6000',BP_CATEGORY:'Organization',NAME1:'Western Shamrock Corporation and',NAME2:'Subsidiaries',SEARCH_TERM1:'Western Shamrock',SEARCH_TERM2:'Corporation and',STREET:'8550 United Plaza Blvd #1001',POSTAL_CODE:'70809',CITY:'Baton Rouge',COUNTRY:'US',STATE:'LA',EMAIL:'Stephanie.hartje@Persuasive.com',AICPA_CODE:'2',INDUSTRY:'13',PE_OWNERSHIP:'2',SUB_INDUSTRY:'79',MAIN_CLIENT_SAP:'1019650',EMPLOYEE_ID:'50002243',SERVICE_LINE:'ASR Commercial Audit'},
+      {CLIENT_TYPE:'Sub-Client',ELITE_ID:'101399.0',BP_CATEGORY:'Individual',FIRST_NAME:'Renee',LAST_NAME:'Pastor',SEARCH_TERM1:'Pastor, Renee',STREET:'8550 United Plaza Blvd #1001',POSTAL_CODE:'70809',CITY:'Baton Rouge',COUNTRY:'US',STATE:'LA',EMAIL:'Stephanie.hartje@Persuasive.com',AICPA_CODE:'2',INDUSTRY:'13',PE_OWNERSHIP:'2',SUB_INDUSTRY:'79',MAIN_CLIENT_SAP:'1019650',EMPLOYEE_ID:'50002243',SERVICE_LINE:'Tax Entity'},
+      {CLIENT_TYPE:'Sub-Client',ELITE_ID:'BMSM025.0',BP_CATEGORY:'Organization',NAME1:'M.S. v. Med-Data, Inc.',SEARCH_TERM1:'M.S. v. Med-Data,',SEARCH_TERM2:'Inc.',STREET:'8550 United Plaza Blvd #1001',POSTAL_CODE:'70809',CITY:'Baton Rouge',COUNTRY:'US',STATE:'LA',EMAIL:'Stephanie.hartje@Persuasive.com',AICPA_CODE:'2',INDUSTRY:'13',PE_OWNERSHIP:'2',SUB_INDUSTRY:'79',MAIN_CLIENT_SAP:'1019650',EMPLOYEE_ID:'50002243',SERVICE_LINE:'Risk Advisory'},
+      {CLIENT_TYPE:'Sub-Client',ELITE_ID:'1580333',BP_CATEGORY:'Organization',NAME1:'NBA - For Bare Feet',DATE_FOUNDED:'01.02.2024',SEARCH_TERM1:'NBA - For Bare Feet',STREET:'733 Third Avenue',POSTAL_CODE:'10017',CITY:'New York',COUNTRY:'US',STATE:'NY',EMAIL:'Stephanie.hartje@Persuasive.com',AICPA_CODE:'2',INDUSTRY:'13',PE_OWNERSHIP:'2',SUB_INDUSTRY:'79',MAIN_CLIENT_SAP:'1131060',EMPLOYEE_ID:'50002243',SERVICE_LINE:'ADV General Advisory Consulting'},
+      {CLIENT_TYPE:'Sub-Client',ELITE_ID:'12305.101',BP_CATEGORY:'Individual',FIRST_NAME:'Gerald M.',LAST_NAME:'Offutt',SEARCH_TERM1:'Offutt, Gerald M.',STREET:'222 S Riverside Plaza Ste. 2730',POSTAL_CODE:'60606',CITY:'Chicago',COUNTRY:'US',STATE:'IL',EMAIL:'Stephanie.hartje@Persuasive.com',AICPA_CODE:'2',INDUSTRY:'12',PE_OWNERSHIP:'2',SUB_INDUSTRY:'55',MAIN_CLIENT_SAP:'1124315',EMPLOYEE_ID:'50002243',SERVICE_LINE:'Tax Entity'},
+    ],
+    cost_center:[
+      {COSTCENTER:'1000000001',VALID_FROM:'20240101',VALID_TO:'99991231',CO_AREA:'US01',NAME:'Audit Practice',DESCRIPT:'External Audit Services',CC_TYPE:'C-Service',COMP_CODE:'US01',CURRENCY:'USD',HIERARCHY:'EA_CC'},
+      {COSTCENTER:'1000000002',VALID_FROM:'20240101',VALID_TO:'99991231',CO_AREA:'US01',NAME:'Tax Advisory',DESCRIPT:'Tax Compliance & Planning',CC_TYPE:'C-Service',COMP_CODE:'US01',CURRENCY:'USD',HIERARCHY:'EA_CC'},
+      {COSTCENTER:'1000000003',VALID_FROM:'20240101',VALID_TO:'99991231',CO_AREA:'US01',NAME:'Risk Advisory',DESCRIPT:'Risk & Internal Audit',CC_TYPE:'C-Service',COMP_CODE:'US01',CURRENCY:'USD',HIERARCHY:'EA_CC'},
+    ],
+    fixed_asset_master:[
+      {ASSET_NO:'000000001000',ASSET_CLASS:'3000',COMP_CODE:'US01',DESCRIPTION:'Dell Server PowerEdge R750',SERIAL_NO:'SRV001234',CAPITALIZATION_DATE:'20220101',COST_CENTER:'1000000001',QUANTITY:'1',UOM:'EA',ORIG_COST:'45000',ACCUM_DEP:'18000',NBV:'27000',CURRENCY:'USD',DEP_KEY:'LINR',USEFUL_LIFE:'5'},
+      {ASSET_NO:'000000002000',ASSET_CLASS:'4000',COMP_CODE:'US01',DESCRIPTION:'Office Furniture - Conference Room',CAPITALIZATION_DATE:'20210601',COST_CENTER:'1000000002',QUANTITY:'1',UOM:'EA',ORIG_COST:'12000',ACCUM_DEP:'7200',NBV:'5001',CURRENCY:'USD',DEP_KEY:'LINR',USEFUL_LIFE:'5'},
+    ],
+    gl_balances:[
+      {COMP_CODE:'US01',GL_ACCOUNT:'0010000001',FISCAL_YEAR:'2024',PERIOD:'12',DEBIT_AMT:'500000',CREDIT_AMT:'0',BALANCE:'500000',CURRENCY:'USD',DOCUMENT_DATE:'20241231',POSTING_DATE:'20241231',TEXT:'Migration cutover balance'},
+      {COMP_CODE:'US01',GL_ACCOUNT:'0022000001',FISCAL_YEAR:'2024',PERIOD:'12',DEBIT_AMT:'0',CREDIT_AMT:'250000',BALANCE:'-250000',CURRENCY:'USD',DOCUMENT_DATE:'20241231',POSTING_DATE:'20241231',TEXT:'Migration cutover balance'},
+    ],
+    wbs_element:[
+      {PROJECT_DEF:'PRJ-2024-001',WBS_ELEMENT:'PRJ-2024-001.1',WBS_DESC:'Persuasive Audit FY2024',PROJECT_TYPE:'1-Customer Project',COMP_CODE:'US01',CUSTOMER:'0000100001',PROFIT_CENTER:'PC001',START_DATE:'20240101',END_DATE:'20241231',PLANNED_COST:'50000',PLANNED_REVENUE:'75000',CURRENCY:'USD',BILLING_ELEMENT:'X',ELITE_ID:'103944.6000'},
+      {PROJECT_DEF:'PRJ-2024-002',WBS_ELEMENT:'PRJ-2024-002.1',WBS_DESC:'Tax Advisory Project Q1',PROJECT_TYPE:'1-Customer Project',COMP_CODE:'US01',CUSTOMER:'0000100002',PROFIT_CENTER:'PC002',START_DATE:'20240101',END_DATE:'20240331',PLANNED_COST:'30000',PLANNED_REVENUE:'45000',CURRENCY:'USD',BILLING_ELEMENT:'X'},
+    ],
+  };
+  const s=samples[cur];
+  if(s){rows[cur]=[...rows[cur],...s];}
+  else {
+    const o=OBJS[cur];
+    for(let i=0;i<3;i++){const row={};o.fields.forEach(f=>{if(f.ex) row[f.k]=f.ex;});rows[cur].push(row);}
+  }
+  renderTable();renderStats();updateMeta();updateFtrBadge();
+}
+
+// ═══ MODALS ═══
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('open');}));
+
+
+// ═══════════════════════════════════════════════════════
+//  RECONCILIATION DASHBOARD
+// ═══════════════════════════════════════════════════════
+
+const PHASES = ['extraction','template','preLoad','signOff','loading','postLoad','postSignOff'];
+const PHASE_LABELS = {
+  extraction:'Data Extraction',template:'Data in Template',preLoad:'Pre-Load Report',
+  signOff:'Pre-Load Sign-off',loading:'Loading',postLoad:'Post-Load Report',postSignOff:'Post-Load Sign-off'
+};
+const PHASE_SHORT = {
+  extraction:'Extraction',template:'Template',preLoad:'Pre-Load',
+  signOff:'Sign-off',postLoad:'Post-Load',postSignOff:'Post Sign-off',loading:'Loading'
+};
+const PHASE_STATUS_CYCLE = ['not_started','in_progress','done','blocked','skipped'];
+const PHASE_STATUS_LABELS = {
+  not_started:'Pending',in_progress:'In Progress',done:'Done',blocked:'Blocked',skipped:'N/A'
+};
+const PHASE_STATUS_CLASSES = {
+  not_started:'pp-not-started',in_progress:'pp-template',done:'pp-complete',blocked:'pp-blocked',skipped:'pp-skip'
+};
+const PHASE_DOT_CLASSES = {
+  not_started:'pd-pend',in_progress:'pd-prog',done:'pd-done',blocked:'pd-blk',skipped:'pd-skip'
+};
+const PHASE_DOT_ICONS = {
+  not_started:'○',in_progress:'◑',done:'✓',blocked:'✕',skipped:'—'
+};
+const OVERALL_STATUS_OPTS = ['Not Started','In Progress','On Track','At Risk','Complete','Blocked'];
+const OVERALL_STATUS_COLORS = {
+  'Not Started':'#6B7280','In Progress':'#185FA5','On Track':'#3B6D11',
+  'At Risk':'#BA7517','Complete':'#065F46','Blocked':'#A32D2D'
+};
+
+// Recon state: per-object data
+let reconData = {};
+
+function initReconData(){
+  Object.keys(OBJS).forEach(k=>{
+    if(!reconData[k]){
+      reconData[k] = {
+        phases: Object.fromEntries(PHASES.map(p=>[p,'not_started'])),
+        overallStatus: 'Not Started',
+        notes: '',
+        owner: OBJS[k].eaPhases ? (OBJS[k].eaPhases.extraction||'EA') : 'EA',
+        lastUpdated: null
+      };
+    }
+  });
+}
+
+function reconPhaseClass(status){
+  return PHASE_STATUS_CLASSES[status] || 'pp-not-started';
+}
+function reconPhaseLabel(status){
+  return PHASE_STATUS_LABELS[status] || 'Pending';
+}
+
+// Current phase = last phase that is done or in_progress
+function getCurrentPhase(k){
+  const pd = reconData[k].phases;
+  let last = null;
+  for(const p of PHASES){
+    if(pd[p]==='done'||pd[p]==='in_progress') last=p;
+  }
+  return last ? PHASE_LABELS[last] : 'Not Started';
+}
+
+// Completion % = done phases / non-skipped phases * 100
+function phaseCompletion(k){
+  const pd = reconData[k].phases;
+  const nonSkip = PHASES.filter(p=>pd[p]!=='skipped').length;
+  const done = PHASES.filter(p=>pd[p]==='done').length;
+  return nonSkip>0 ? Math.round(done/nonSkip*100) : 0;
+}
+
+function cyclePhase(k, phase){
+  const cur = reconData[k].phases[phase];
+  const idx = PHASE_STATUS_CYCLE.indexOf(cur);
+  reconData[k].phases[phase] = PHASE_STATUS_CYCLE[(idx+1)%PHASE_STATUS_CYCLE.length];
+  reconData[k].lastUpdated = new Date().toISOString();
+  autoUpdateOverallStatus(k);
+  renderReconDash();
+}
+
+function autoUpdateOverallStatus(k){
+  const pd = reconData[k].phases;
+  const allDone = PHASES.every(p=>pd[p]==='done'||pd[p]==='skipped');
+  const anyBlocked = PHASES.some(p=>pd[p]==='blocked');
+  const anyProg = PHASES.some(p=>pd[p]==='in_progress');
+  const anyDone = PHASES.some(p=>pd[p]==='done');
+  if(allDone) reconData[k].overallStatus='Complete';
+  else if(anyBlocked) reconData[k].overallStatus='Blocked';
+  else if(anyProg) reconData[k].overallStatus='In Progress';
+  else if(anyDone) reconData[k].overallStatus='On Track';
+  else reconData[k].overallStatus='Not Started';
+}
+
+function showReconDash(){
+  initReconData();
+  // hide object area and welcome
+  document.getElementById('welcomeWrap').style.display='none';
+  document.getElementById('objArea').style.display='none';
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('tabs').style.display='none';
+  document.getElementById('reconDash').style.display='flex';
+  document.getElementById('reconDash').style.flexDirection='column';
+  // deactivate sidebar obj rows
+  document.querySelectorAll('.obj-row').forEach(r=>r.classList.remove('active'));
+  document.getElementById('reconNavBtn').classList.add('active');
+  renderReconDash();
+}
+
+function renderReconDash(){
+  document.getElementById('reconLastUpdated').textContent = new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  renderReconKPIs();
+  renderTimeline();
+  renderReconGrid();
+}
+
+function renderReconKPIs(){
+  const keys = Object.keys(OBJS);
+  const total = keys.length;
+  const complete = keys.filter(k=>reconData[k]&&reconData[k].overallStatus==='Complete').length;
+  const inProg = keys.filter(k=>reconData[k]&&(reconData[k].overallStatus==='In Progress'||reconData[k].overallStatus==='On Track')).length;
+  const atRisk = keys.filter(k=>reconData[k]&&reconData[k].overallStatus==='At Risk').length;
+  const blocked = keys.filter(k=>reconData[k]&&reconData[k].overallStatus==='Blocked').length;
+  const avgPct = Math.round(keys.reduce((a,k)=>a+phaseCompletion(k),0)/total);
+  const pc = avgPct===100?'g':avgPct>50?'a':'r';
+  document.getElementById('reconKPIs').innerHTML=`
+    <div class="kpi"><div class="kpi-lbl">Total Objects</div><div class="kpi-val blue">${total}</div><div class="kpi-sub">Migration objects</div></div>
+    <div class="kpi"><div class="kpi-lbl">Complete</div><div class="kpi-val green">${complete}</div><div class="kpi-sub">All phases done</div></div>
+    <div class="kpi"><div class="kpi-lbl">In Progress</div><div class="kpi-val blue">${inProg}</div><div class="kpi-sub">Active migration</div></div>
+    <div class="kpi"><div class="kpi-lbl">At Risk / Blocked</div><div class="kpi-val ${atRisk+blocked?'red':'gray'}">${atRisk+blocked}</div><div class="kpi-sub">Needs attention</div></div>
+    <div class="kpi"><div class="kpi-lbl">Overall Progress</div><div class="kpi-val ${avgPct===100?'green':avgPct>60?'amber':'blue'}">${avgPct}%</div><div class="kpi-bar"><div class="kpi-bar-fill ${pc}" style="width:${avgPct}%"></div></div></div>
+  `;
+}
+
+function renderTimeline(){
+  const keys = Object.keys(OBJS);
+  let h = '<div class="tg-hdr" style="text-align:left;padding-left:10px">Object</div>';
+  PHASES.forEach(p=>{ h+=`<div class="tg-hdr">${PHASE_SHORT[p]}</div>`; });
+  keys.forEach(k=>{
+    const rd = reconData[k];
+    const o = OBJS[k];
+    h+=`<div class="tg-name" style="font-size:11px">${o.name.length>24?o.name.substring(0,24)+'…':o.name}</div>`;
+    PHASES.forEach(p=>{
+      const st = rd.phases[p];
+      h+=`<div class="tg-cell"><div class="phase-dot ${PHASE_DOT_CLASSES[st]}" onclick="cyclePhase('${k}','${p}')" title="${PHASE_LABELS[p]}: ${reconPhaseLabel(st)}">${PHASE_DOT_ICONS[st]}</div></div>`;
+    });
+  });
+  document.getElementById('timelineGrid').innerHTML=h;
+}
+
+function renderReconGrid(){
+  const GROUPS = [
+    {label:'Finance (FI/CO)',icon:'ti-building-bank',keys:['gl_coa','cost_center','profit_center','bank_master','gl_balances','gl_open_items','ar_open','ap_open','vendor_master','fixed_asset_master','fixed_asset_bal','fixed_asset_fy23','consol_bal','consol_trans']},
+    {label:'Professional Services – CRM',icon:'ti-users',keys:['ps_customer','ps_contact','ps_subclient']},
+    {label:'Projects (PS/S2B)',icon:'ti-briefcase',keys:['wbs_element','wip_balance','ps_billing','ps_timesheet']},
+    {label:'HR / Payroll',icon:'ti-id-badge',keys:['employee_master','employee_bank','org_unit']},
+    {label:'Sales & Billing',icon:'ti-receipt',keys:['sales_order','open_invoice','price_list']},
+  ];
+  let html='';
+  GROUPS.forEach(grp=>{
+    html+=`<div class="recon-grp-hdr"><i class="ti ${grp.icon}" aria-hidden="true"></i>${grp.label}</div>`;
+    grp.keys.forEach(k=>{
+      if(!OBJS[k]) return;
+      const o=OBJS[k], rd=reconData[k];
+      const totRec=rows[k]?rows[k].length:0;
+      const V=vres[k]||[];
+      const valRan=V.length>0;
+      const readyRec=valRan?rows[k].filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error')).length:0;
+      const pct=totRec>0&&valRan?Math.round(readyRec/totRec*100):0;
+      const pctClass=pct===100?'g':pct>60?'a':'r';
+      const curPhase=getCurrentPhase(k);
+      const sc=OVERALL_STATUS_COLORS[rd.overallStatus]||'#6B7280';
+      const statusOpts=OVERALL_STATUS_OPTS.map(s=>`<option value="${s}" ${s===rd.overallStatus?'selected':''}>${s}</option>`).join('');
+      html+=`<div class="recon-obj-row">
+        <div>
+          <div class="recon-obj-name" onclick="loadObj('${k}')">
+            <i class="ti ti-arrow-right" style="font-size:10px;opacity:.5" aria-hidden="true"></i>
+            ${o.name.length>28?o.name.substring(0,28)+'…':o.name}
+          </div>
+          <div class="recon-obj-table">${o.sapTable}</div>
+        </div>
+        <div class="rnum ${totRec>0?'blue':'gray'}" style="text-align:center">${totRec}</div>
+        <div style="text-align:center">
+          ${valRan
+            ? `<span style="font-size:10px;font-weight:600;color:${readyRec===totRec&&totRec>0?'#3B6D11':'#BA7517'}">${readyRec}/${totRec}</span><br><span style="font-size:9px;color:var(--color-text-tertiary)">ready</span>`
+            : `<span style="font-size:10px;color:var(--color-text-tertiary)">Not run</span>`
+          }
+        </div>
+        <div class="recon-progress-col">
+          <div class="recon-pct">${totRec>0&&valRan?pct+'%':'—'}</div>
+          ${totRec>0&&valRan?`<div class="mini-bar"><div class="mini-bar-fill ${pctClass}" style="width:${pct}%"></div></div>`:''}
+        </div>
+        <div>
+          <span class="phase-pill ${reconPhaseClass(rd.phases[PHASES.find(p=>rd.phases[p]==='in_progress')||PHASES.find(p=>rd.phases[p]==='done')||PHASES[0]])}"
+            onclick="openPhaseDetail('${k}')" title="Click to edit phases">
+            <i class="ti ti-pencil" style="font-size:9px" aria-hidden="true"></i> ${curPhase}
+          </span>
+        </div>
+        <div>
+          <select class="rstatus-sel" onchange="updateReconStatus('${k}',this.value)" style="border-left:3px solid ${sc}">
+            ${statusOpts}
+          </select>
+        </div>
+        <div>
+          <input class="recon-notes-inp" id="notes_${k}" value="${(rd.notes||'').replace(/"/g,'&quot;')}" 
+            placeholder="Add notes / issues…" 
+            onchange="updateReconNotes('${k}',this.value)"
+            onblur="updateReconNotes('${k}',this.value)">
+        </div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">${rd.owner||'EA'}</div>
+        <div style="text-align:center">
+          <button class="btn" style="padding:3px 8px;font-size:10px" onclick="openPhaseDetail('${k}')">
+            <i class="ti ti-settings" aria-hidden="true"></i> Phases
+          </button>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('reconGrid').innerHTML=html;
+}
+
+function updateReconStatus(k,v){
+  reconData[k].overallStatus=v;
+  reconData[k].lastUpdated=new Date().toISOString();
+  renderReconDash();
+}
+function updateReconNotes(k,v){
+  reconData[k].notes=v;
+  reconData[k].lastUpdated=new Date().toISOString();
+}
+
+// Phase detail modal (inline in recon dash for a single object)
+function openPhaseDetail(k){
+  const o=OBJS[k], rd=reconData[k];
+  let content=`<div class="modal-title">Phase Status: ${o.name}</div>
+  <div class="modal-sub">${o.sapTable} · ${o.migObj}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`;
+  PHASES.forEach(p=>{
+    const st=rd.phases[p];
+    const owner=o.eaPhases?o.eaPhases[p]||'—':'—';
+    content+=`<div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:7px;padding:10px 12px">
+      <div style="font-size:11px;font-weight:500;margin-bottom:5px">${PHASE_LABELS[p]} <span style="font-size:10px;background:var(--color-background-primary);padding:1px 5px;border-radius:4px;color:var(--color-text-tertiary)">${owner}</span></div>
+      <select class="rstatus-sel" style="width:100%" onchange="reconData['${k}'].phases['${p}']=this.value;autoUpdateOverallStatus('${k}');renderReconDash()">
+        ${PHASE_STATUS_CYCLE.map(s=>`<option value="${s}" ${s===st?'selected':''}>${reconPhaseLabel(s)}</option>`).join('')}
+      </select>
+    </div>`;
+  });
+  content+=`</div>
+  <div style="margin-top:12px">
+    <label class="flbl">Overall Status</label>
+    <select class="finp" onchange="reconData['${k}'].overallStatus=this.value;renderReconDash()">
+      ${OVERALL_STATUS_OPTS.map(s=>`<option value="${s}" ${s===rd.overallStatus?'selected':''}>${s}</option>`).join('')}
+    </select>
+  </div>
+  <div style="margin-top:10px">
+    <label class="flbl">Notes / Issues</label>
+    <textarea class="finp" rows="3" onchange="reconData['${k}'].notes=this.value">${rd.notes||''}</textarea>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('phaseDetailMod')">Close</button>
+    <button class="btn pri" onclick="reconData['${k}'].lastUpdated=new Date().toISOString();renderReconDash();closeModal('phaseDetailMod')">Save &amp; Update Dashboard</button>
+  </div>`;
+  let mod=document.getElementById('phaseDetailMod');
+  if(!mod){
+    mod=document.createElement('div');mod.id='phaseDetailMod';mod.className='overlay';
+    mod.innerHTML=`<div class="modal" style="width:620px">${content}</div>`;
+    mod.addEventListener('click',e=>{if(e.target===mod) mod.classList.remove('open');});
+    document.body.appendChild(mod);
+  } else {
+    mod.querySelector('.modal').innerHTML=content;
+  }
+  mod.classList.add('open');
+}
+
+// Leadership view
+function showLeadershipView(){
+  initReconData();
+  const keys=Object.keys(OBJS);
+  const total=keys.length;
+  const complete=keys.filter(k=>reconData[k].overallStatus==='Complete').length;
+  const onTrack=keys.filter(k=>reconData[k].overallStatus==='On Track'||reconData[k].overallStatus==='In Progress').length;
+  const atRisk=keys.filter(k=>reconData[k].overallStatus==='At Risk').length;
+  const blocked=keys.filter(k=>reconData[k].overallStatus==='Blocked').length;
+  const avgPct=Math.round(keys.reduce((a,k)=>a+phaseCompletion(k),0)/total);
+  document.getElementById('ldshGenDate').textContent='Generated: '+new Date().toLocaleString('en-US',{dateStyle:'full',timeStyle:'short'});
+  document.getElementById('ldshKPIs').innerHTML=`
+    <div class="ldsh-kpi"><div class="ldsh-kpi-val" style="color:#185FA5">${total}</div><div class="ldsh-kpi-lbl">Total Objects</div></div>
+    <div class="ldsh-kpi"><div class="ldsh-kpi-val" style="color:#065F46">${complete}</div><div class="ldsh-kpi-lbl">Complete</div></div>
+    <div class="ldsh-kpi"><div class="ldsh-kpi-val" style="color:#185FA5">${onTrack}</div><div class="ldsh-kpi-lbl">In Progress / On Track</div></div>
+    <div class="ldsh-kpi"><div class="ldsh-kpi-val" style="color:${atRisk+blocked?'#A32D2D':'#6B7280'}">${atRisk+blocked}</div><div class="ldsh-kpi-lbl">At Risk / Blocked</div></div>
+  `;
+  document.getElementById('ldshOverallBar').style.width=avgPct+'%';
+  document.getElementById('ldshOverallPct').textContent=`Overall migration progress: ${avgPct}% complete across all 24 objects`;
+  // Object grid
+  const GROUPS=[
+    {label:'Finance (FI/CO)',keys:['gl_coa','cost_center','profit_center','bank_master','gl_balances','gl_open_items','ar_open','ap_open','vendor_master','fixed_asset_master','fixed_asset_bal','fixed_asset_fy23','consol_bal','consol_trans']},
+    {label:'PS / CRM',keys:['ps_customer','ps_contact','ps_subclient']},
+    {label:'Projects',keys:['wbs_element','wip_balance','ps_billing','ps_timesheet']},
+    {label:'HR',keys:['employee_master','employee_bank','org_unit']},
+    {label:'Sales & Billing',keys:['sales_order','open_invoice','price_list']},
+  ];
+  let objHtml='';
+  GROUPS.forEach(grp=>{
+    objHtml+=`<div style="grid-column:span 2;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin-top:8px;margin-bottom:3px">${grp.label}</div>`;
+    grp.keys.forEach(k=>{
+      if(!OBJS[k]) return;
+      const rd=reconData[k];
+      const sc=OVERALL_STATUS_COLORS[rd.overallStatus]||'#6B7280';
+      const pct=phaseCompletion(k);
+      objHtml+=`<div class="ldsh-obj">
+        <div class="ldsh-obj-name">${OBJS[k].name.length>30?OBJS[k].name.substring(0,30)+'…':OBJS[k].name}</div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <div style="width:40px;height:4px;background:var(--color-background-primary);border-radius:2px;overflow:hidden"><div style="height:100%;background:${sc};width:${pct}%;border-radius:2px"></div></div>
+          <span class="ldsh-obj-phase" style="background:${sc}1A;color:${sc};border:0.5px solid ${sc}40">${rd.overallStatus}</span>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('ldshObjGrid').innerHTML=objHtml;
+  // Risks
+  const risks=[];
+  keys.forEach(k=>{
+    if(!OBJS[k]) return;
+    const rd=reconData[k];
+    if(rd.overallStatus==='Blocked') risks.push({level:'hi',msg:`<b>${OBJS[k].name}</b> is BLOCKED`,note:rd.notes||'No notes provided'});
+    else if(rd.overallStatus==='At Risk') risks.push({level:'med',msg:`<b>${OBJS[k].name}</b> is At Risk`,note:rd.notes||'Review required'});
+    else if(rd.notes&&rd.notes.toLowerCase().includes('issue')) risks.push({level:'med',msg:`Issue noted: <b>${OBJS[k].name}</b>`,note:rd.notes});
+  });
+  if(!risks.length) risks.push({level:'lo',msg:'No critical risks identified at this time',note:'All objects are on track or not yet started'});
+  document.getElementById('ldshRisks').innerHTML=risks.map(r=>`
+    <div class="ldsh-risk-item ${r.level}">
+      <i class="ti ${r.level==='hi'?'ti-alert-circle':r.level==='med'?'ti-alert-triangle':'ti-circle-check'}" style="font-size:14px;margin-top:1px" aria-hidden="true"></i>
+      <div><div class="ldsh-risk-lbl">${r.msg}</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">${r.note}</div></div>
+    </div>`).join('');
+  openModal('ldshModal');
+}
+
+function printLeadership(){window.print();}
+
+function exportReconCSV(){
+  initReconData();
+  const hdr='Object,SAP Table,Migration Cockpit Object,Records Loaded,Validated,Ready,% Ready,'+PHASES.map(p=>PHASE_LABELS[p]).join(',')+',Current Phase,Overall Status,Notes,Owner,Last Updated';
+  const rows_csv=Object.keys(OBJS).map(k=>{
+    const o=OBJS[k], rd=reconData[k];
+    const R=rows[k]||[], V=vres[k]||[];
+    const totRec=R.length, valRan=V.length>0;
+    const readyRec=valRan?R.filter((_,i)=>!V.some(v=>v.ri===i&&v.sev==='error')).length:0;
+    const pct=totRec>0&&valRan?Math.round(readyRec/totRec*100):0;
+    const phases=PHASES.map(p=>reconPhaseLabel(rd.phases[p])).join(',');
+    const note=(rd.notes||'').replace(/,/g,';').replace(/\n/g,' ');
+    const lu=rd.lastUpdated?new Date(rd.lastUpdated).toLocaleDateString():'—';
+    return `"${o.name}","${o.sapTable}","${o.migObj}",${totRec},${valRan?'Yes':'No'},${readyRec},${pct}%,${phases},"${getCurrentPhase(k)}","${rd.overallStatus}","${note}","${rd.owner}","${lu}"`;
+  }).join('\n');
+  const blob=new Blob([hdr+'\n'+rows_csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`EA_SAP_Migration_ReconStatus_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+}
+
+
+// ═══ AGENT ACTION LISTENER ═══
+window.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'AGENT_ACTION') {
+    const action = event.data.action;
+    const data = event.data.data;
+    console.log('Received agent action:', action);
+    if (action === 'loadSampleData' && typeof loadSample === 'function') {
+      loadSample();
+    } else if (action === 'runValidation' && typeof runValidation === 'function') {
+      runValidation();
+    } else if (action === 'autoCorrectData' && typeof autoCorrectData === 'function') {
+      autoCorrectData();
+    } else if (action === 'approveFlow' && typeof approveFlow === 'function') {
+      approveFlow();
+    } else if (action === 'generateTestData') {
+      if (data && data.fieldVariations) {
+        const num = data.count || 100;
+        const newRows = [];
+        const objDef = OBJS[cur];
+        
+        for (let i = 0; i < num; i++) {
+          const row = {};
+          objDef.fields.forEach(f => {
+            const variations = data.fieldVariations[f.k];
+            if (variations && Array.isArray(variations) && variations.length > 0) {
+              let val = variations[Math.floor(Math.random() * variations.length)];
+              // Special handling for key fields to ensure uniqueness
+              if (f.k === 'COSTCENTER' || f.k.includes('ID') || f.k === 'PROFIT_CTR') {
+                 val = val + String(i + 1).padStart(4, '0');
+                 if (val.length > f.ml) val = val.substring(0, f.ml);
+              }
+              row[f.k] = val;
+            } else {
+              row[f.k] = f.ex || f.def || '';
+            }
+          });
+          newRows.push(row);
+        }
+        
+        rows[cur] = [...rows[cur], ...newRows];
+        renderTable();
+        renderStats();
+        updateMeta();
+        updateFtrBadge();
+        alert(`Successfully generated ${num} smart records instantly!`);
+      }
+    }
+  }
+});
+
+// ═══ INIT ═══
+loadObj('cost_center');
+</script>
+</body>
+</html>
